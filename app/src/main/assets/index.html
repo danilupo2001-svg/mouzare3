@@ -982,6 +982,8 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
   <div class="f full"><button class="btn" type="button" id="srvGo" data-fr="Connecter et synchroniser">اربط وزامن</button></div>
  </form>
  <p class="note" id="srvOut"></p>
+ <div class="rowbtns" id="srvWipeRow" hidden><button type="button" id="srvWipe" data-fr="Effacer tout ce que j'ai publié sur le serveur">احذف كل ما نشرته من الخادم</button></div>
+ <p class="note" id="srvWipeOut"></p>
 
  <div class="sec-h"><h2 data-fr="Mode assistant">وضع المساعد</h2></div>
  <p class="note" data-fr="Souvent, c'est le fils ou le petit-fils qui saisit les données pour l'éleveur. Ce n'est pas un contournement : notez les deux noms, et chaque saisie portera le nom de celui qui l'a faite.">غالبًا الابن أو الحفيد هو من يُدخل المعطيات نيابة عن المربّي. هذه ليست حيلة: سجّل الاسمين، وكل إدخال يحمل اسم من أدخله.</p>
@@ -3803,7 +3805,7 @@ function renderSouk(){
       +'<div class="bd"><h3></h3><div class="meta"></div><p class="txt"></p>'
       +'<div class="seller"><div class="who"><b></b><small></small></div><div class="acts">'
       +'<a class="call"></a><button class="cp" type="button"></button></div></div></div>';
-    c.querySelector(".ph").src=x.img;
+    c.querySelector(".ph").src=imgSrc(x.img);
     c.querySelector(".tagp").textContent=(x.kind==="want"?t("ميزانية ","budget ")+x.price:x.price+" "+t("د","DT"));
     if(x.demo){var dm=document.createElement("span");dm.className="demo";dm.textContent=t("مثال","exemple");c.querySelector(".phwrap").appendChild(dm);}
     var ttl=(x.kind==="want"?t("مطلوب: ","Recherche : "):"")+(lang==="fr"&&x.breedFr?x.breedFr:x.breed||L(ADCAT[x.cat]));
@@ -3827,6 +3829,20 @@ function renderSouk(){
       c.querySelector(".acts").appendChild(
         x.mine?waBtn(t("ابعثه على واتساب","Partager sur WhatsApp"),waShare(txtw))
               :waBtn("WhatsApp",waLink(x.phone,t("السلام عليكم، بخصوص إعلانك: ","Bonjour, au sujet de votre annonce : ")+(x.breed||""))));
+    }
+    if(x.remote&&!x.mine&&srvBase()){
+      var rp=document.createElement("button");rp.type="button";rp.className="del";
+      rp.textContent=t("بلّغ","Signaler");
+      rp.addEventListener("click",function(){
+        if(rp.dataset.sent)return;
+        srvFetch("/api/report",{method:"POST",body:JSON.stringify({ad:x.id,why:"abuse"})})
+          .then(function(r){
+            rp.dataset.sent="1";
+            rp.textContent=r.hidden?t("أُخفي ✓","Masquée ✓"):t("وصل البلاغ ✓","Signalé ✓");
+          })
+          .catch(function(){rp.textContent=t("ما وصلش","Échec");});
+      });
+      c.querySelector(".acts").appendChild(rp);
     }
     if(x.vid&&/^https:\/\//i.test(x.vid)){
       var vb2=document.createElement("a");vb2.className="cp vwatch";vb2.href=x.vid;
@@ -4442,7 +4458,7 @@ function renderEid(){
     c.innerHTML='<div class="galwrap"></div><div class="bd"><div class="r1"><b></b><span class="pr"></span></div>'
       +'<div class="meta"></div><div class="badges"></div><p class="note2"></p>'
       +'<div class="cta"><button type="button" class="book"></button><button type="button" class="ghost call2"></button></div></div>';
-    var imgs=(x.imgs&&x.imgs.length)?x.imgs:[x.img];
+    var imgs=((x.imgs&&x.imgs.length)?x.imgs:[x.img]).map(imgSrc);
     var gw=c.querySelector(".galwrap");
     if(imgs.length>1){
       var g=document.createElement("div");g.className="gal";
@@ -4594,6 +4610,10 @@ function devId(){
   return db.dev;
 }
 function srvBase(){return (db.srv||"").replace(/\/+$/,"");}
+function imgSrc(v){
+  v=v||"";
+  return (v.indexOf("/uploads/")===0&&srvBase())?srvBase()+v:v;
+}
 function srvFetch(path,opt){
   var b=srvBase();if(!b)return Promise.reject(new Error("no server"));
   opt=opt||{};opt.headers=Object.assign({"content-type":"application/json","x-device":devId()},opt.headers||{});
@@ -4640,10 +4660,34 @@ function srvSync(){
   if(db.srv)inp.value=db.srv;
   function msg(x){out.textContent=x;}
   if(db.srv&&db.srvAt)msg(t("آخر مزامنة: ","Dernière synchro : ")+fmt(new Date(db.srvAt)));
+  var wrow=document.getElementById("srvWipeRow"),wout=document.getElementById("srvWipeOut");
+  if(db.srv)wrow.hidden=false;
+  document.getElementById("srvWipe").addEventListener("click",function(){
+    var b2=this;
+    if(b2.dataset.armed!=="1"){
+      b2.dataset.armed="1";
+      b2.textContent=t("متأكّد؟ اضغط مرّة أخرى","Confirmer ? Appuyez encore");
+      wout.textContent=t("يمسح من الخادم إعلاناتك وأسعارك وبطاقتك في الدليل. ما يمسش اللي في هاتفك.",
+        "Efface du serveur vos annonces, vos prix et votre fiche. Rien n'est touché sur votre téléphone.");
+      setTimeout(function(){b2.dataset.armed="";b2.textContent=t("احذف كل ما نشرته من الخادم","Effacer tout ce que j'ai publié sur le serveur");},6000);
+      return;
+    }
+    b2.dataset.armed="";
+    srvFetch("/api/device",{method:"DELETE"}).then(function(r){
+      db.ads=db.ads.filter(function(a){return !a.remote;});
+      db.ads.forEach(function(a){delete a.sent;});
+      db.prices.forEach(function(x){delete x.sent;});
+      save();renderSouk();renderPx();
+      wout.textContent=t("انمحى من الخادم: "+r.ads+" إعلان، "+r.prices+" سعر، "+r.services+" بطاقة.",
+        "Effacé du serveur : "+r.ads+" annonces, "+r.prices+" prix, "+r.services+" fiches.");
+      b2.textContent=t("احذف كل ما نشرته من الخادم","Effacer tout ce que j'ai publié sur le serveur");
+    }).catch(function(){wout.textContent=t("ما نجّمناش نوصلو للخادم.","Serveur injoignable.");});
+  });
   btn.addEventListener("click",function(){
     var v=inp.value.trim();
     if(v&&!/^https?:\/\//i.test(v)){msg(t("العنوان لازم يبدا بـhttps://","L'adresse doit commencer par https://"));return;}
     db.srv=v;save();
+    wrow.hidden=!v;
     if(!v){msg(t("تنحّى الخادم. التطبيق يخدم على هذا الهاتف وحدو.","Serveur retiré. L'application fonctionne en local."));return;}
     msg(t("نزامن…","Synchronisation…"));
     srvFetch("/api/health").then(function(){
