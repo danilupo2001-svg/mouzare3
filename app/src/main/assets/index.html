@@ -975,6 +975,14 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
   <small data-fr="Le Pack Aïd n'ouvre que 45 jours avant l'Aïd. Activez ceci pour le montrer en démonstration.">باقة العيد تفتح 45 يومًا قبل العيد فقط. فعّل هذا لعرضها في التجربة.</small></div>
   <input type="checkbox" id="swEidPrev"></label>
 
+ <div class="sec-h"><h2 data-fr="Serveur partagé">الخادم المشترك</h2></div>
+ <p class="note" data-fr="Sans serveur, vos annonces et vos prix ne quittent pas ce téléphone : personne d'autre ne les voit. Avec un serveur, le souk, l'annuaire et l'indice des prix deviennent communs à toute la région. Le code du serveur est fourni avec le projet.">بلا خادم، إعلاناتك وأسعارك ما تخرجش من هذا الهاتف: حتّى حدّ ما يشوفها. بالخادم، السوق والدليل ومؤشّر الأسعار يولّيوا مشتركين بين الجهة كاملة. كود الخادم موجود مع المشروع.</p>
+ <form class="form" id="srvForm">
+  <div class="f full"><label data-fr="Adresse du serveur">عنوان الخادم</label><input id="srvUrl" placeholder="https://..." inputmode="url"></div>
+  <div class="f full"><button class="btn" type="button" id="srvGo" data-fr="Connecter et synchroniser">اربط وزامن</button></div>
+ </form>
+ <p class="note" id="srvOut"></p>
+
  <div class="sec-h"><h2 data-fr="Mode assistant">وضع المساعد</h2></div>
  <p class="note" data-fr="Souvent, c'est le fils ou le petit-fils qui saisit les données pour l'éleveur. Ce n'est pas un contournement : notez les deux noms, et chaque saisie portera le nom de celui qui l'a faite.">غالبًا الابن أو الحفيد هو من يُدخل المعطيات نيابة عن المربّي. هذه ليست حيلة: سجّل الاسمين، وكل إدخال يحمل اسم من أدخله.</p>
  <form class="form" id="helpForm">
@@ -2489,8 +2497,8 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
 
 /* ---------- storage ---------- */
 var KEY="ghanam.v1";
-var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],loss:[],simple:0,pubN:0,plus:0,qsDone:0,notif:0,carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.loss=p.loss||[];db.simple=p.simple||0;db.pubN=p.pubN||0;db.plus=p.plus||0;db.qsDone=p.qsDone||0;db.notif=p.notif||0;db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
+var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],loss:[],simple:0,pubN:0,plus:0,qsDone:0,notif:0,srv:"",dev:"",srvAt:0,carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.loss=p.loss||[];db.simple=p.simple||0;db.pubN=p.pubN||0;db.plus=p.plus||0;db.qsDone=p.qsDone||0;db.notif=p.notif||0;db.srv=p.srv||"";db.dev=p.dev||"";db.srvAt=p.srvAt||0;db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
 
 /* ---------- i18n ---------- */
@@ -4577,6 +4585,76 @@ document.getElementById("cRun").addEventListener("click",function(){
     db.notif=sw.checked?1:0;save();
     try{window.Mazare3.setNotify(db.notif?1:0);}catch(e){}
     if(db.notif&&typeof renderToday==="function")renderToday();
+  });
+})();
+
+/* ---------- optional shared server ---------- */
+function devId(){
+  if(!db.dev){db.dev="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);save();}
+  return db.dev;
+}
+function srvBase(){return (db.srv||"").replace(/\/+$/,"");}
+function srvFetch(path,opt){
+  var b=srvBase();if(!b)return Promise.reject(new Error("no server"));
+  opt=opt||{};opt.headers=Object.assign({"content-type":"application/json","x-device":devId()},opt.headers||{});
+  return fetch(b+path,opt).then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    return r.json();
+  });
+}
+function srvSync(){
+  var b=srvBase();
+  if(!b)return Promise.reject(new Error("no server"));
+  var mineAds=db.ads.filter(function(a){return a.mine&&!a.sent;});
+  var minePx=db.prices.filter(function(x){return !x.sent;}).slice(0,200);
+  var jobs=[];
+  mineAds.forEach(function(a){
+    jobs.push(srvFetch("/api/ads",{method:"POST",body:JSON.stringify(a)}).then(function(){a.sent=1;}));
+  });
+  if(minePx.length)jobs.push(srvFetch("/api/prices",{method:"POST",body:JSON.stringify(minePx)})
+    .then(function(){minePx.forEach(function(x){x.sent=1;});}));
+  return Promise.all(jobs).then(function(){
+    return Promise.all([srvFetch("/api/ads"),srvFetch("/api/prices"),srvFetch("/api/services")]);
+  }).then(function(res){
+    var ads=res[0]||[],px=res[1]||[],sv=res[2]||[];
+    var mineIds={};db.ads.forEach(function(a){if(a.mine)mineIds[a.id]=1;});
+    db.ads=db.ads.filter(function(a){return a.mine||!a.remote;});
+    ads.forEach(function(a){
+      if(mineIds[a.id])return;
+      a.remote=1;a.mine=0;a.paid=1;
+      db.ads.push(a);
+    });
+    var have={};db.prices.forEach(function(x){have[x.id]=1;});
+    px.forEach(function(x){if(!have[x.id]){x.sent=1;db.prices.push(x);}});
+    var hs={};db.serv.forEach(function(x){hs[x.id]=1;});
+    sv.forEach(function(x){if(!hs[x.id]){x.remote=1;db.serv.push(x);}});
+    db.srvAt=Date.now();
+    trySave();
+    renderSouk();renderPx();renderServ();renderIndex();
+    return {ads:ads.length,px:px.length,sv:sv.length};
+  });
+}
+(function(){
+  var inp=document.getElementById("srvUrl"),btn=document.getElementById("srvGo"),out=document.getElementById("srvOut");
+  if(!inp)return;
+  if(db.srv)inp.value=db.srv;
+  function msg(x){out.textContent=x;}
+  if(db.srv&&db.srvAt)msg(t("آخر مزامنة: ","Dernière synchro : ")+fmt(new Date(db.srvAt)));
+  btn.addEventListener("click",function(){
+    var v=inp.value.trim();
+    if(v&&!/^https?:\/\//i.test(v)){msg(t("العنوان لازم يبدا بـhttps://","L'adresse doit commencer par https://"));return;}
+    db.srv=v;save();
+    if(!v){msg(t("تنحّى الخادم. التطبيق يخدم على هذا الهاتف وحدو.","Serveur retiré. L'application fonctionne en local."));return;}
+    msg(t("نزامن…","Synchronisation…"));
+    srvFetch("/api/health").then(function(){
+      return srvSync();
+    }).then(function(r){
+      msg(t("تمّت المزامنة ✓ — "+r.ads+" إعلان، "+r.px+" سعر، "+r.sv+" مهني في الدليل.",
+        "Synchronisé ✓ — "+r.ads+" annonces, "+r.px+" prix, "+r.sv+" professionnels."));
+    }).catch(function(e){
+      msg(t("ما نجّمناش نوصلو للخادم. تثبّت من العنوان ومن الأنترنت. ("+e.message+")",
+        "Serveur injoignable. Vérifiez l'adresse et la connexion. ("+e.message+")"));
+    });
   });
 })();
 
@@ -6971,7 +7049,9 @@ function renderHome(){
   });
 }
 
-function render(){renderToday();renderQuickStart();renderBnav();renderPlus();renderHub();renderSouk();renderBacct();renderGb();renderButch();renderEid();renderServ();renderSx();renderQA();renderVacc();renderBook();renderKpi();syncFee();renderHome();renderBreeds();renderGrow();renderHerd();renderSel();renderPed();renderMkt();renderFeed();renderFin();renderCal();renderTrain();renderHealth();}
+function render(){renderToday();renderQuickStart();
+  if(db.srv&&!window.__synced){window.__synced=1;
+    setTimeout(function(){srvSync().catch(function(){});},1200);}renderBnav();renderPlus();renderHub();renderSouk();renderBacct();renderGb();renderButch();renderEid();renderServ();renderSx();renderQA();renderVacc();renderBook();renderKpi();syncFee();renderHome();renderBreeds();renderGrow();renderHerd();renderSel();renderPed();renderMkt();renderFeed();renderFin();renderCal();renderTrain();renderHealth();}
 seedSouk();seedQA();seedGb();seedBu();seedEid();seedPros();applyPrefs();applyDarja();applyRole();setIcons();renderBnav();
 render();
 })();
