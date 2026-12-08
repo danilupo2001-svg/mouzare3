@@ -9,6 +9,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.content.ContentValues
+import android.os.Environment
+import android.provider.MediaStore as MS
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -87,6 +91,8 @@ class MainActivity : AppCompatActivity() {
             textZoom = 100
         }
 
+        web.addJavascriptInterface(Bridge(), "Mazare3")
+
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
                 view: WebView, request: WebResourceRequest
@@ -162,6 +168,49 @@ class MainActivity : AppCompatActivity() {
             web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
         } else {
             web.restoreState(savedInstanceState)
+        }
+    }
+
+    /** Lets the page hand the user a real file — used by the backup button. */
+    inner class Bridge {
+        @JavascriptInterface
+        fun saveFile(name: String, content: String) {
+            try {
+                val bytes = content.toByteArray(Charsets.UTF_8)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MS.Downloads.DISPLAY_NAME, name)
+                        put(MS.Downloads.MIME_TYPE, "application/json")
+                        put(MS.Downloads.IS_PENDING, 1)
+                    }
+                    val resolver = contentResolver
+                    val uri = resolver.insert(MS.Downloads.EXTERNAL_CONTENT_URI, values)
+                    if (uri != null) {
+                        resolver.openOutputStream(uri)?.use { it.write(bytes) }
+                        values.clear()
+                        values.put(MS.Downloads.IS_PENDING, 0)
+                        resolver.update(uri, values, null, null)
+                    }
+                } else {
+                    @Suppress("DEPRECATION")
+                    val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                    dir.mkdirs()
+                    File(dir, name).writeBytes(bytes)
+                }
+                runOnUiThread {
+                    android.widget.Toast.makeText(
+                        this@MainActivity, "حُفظ في التنزيلات: $name",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    android.widget.Toast.makeText(
+                        this@MainActivity, "تعذّر حفظ الملفّ",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
     }
 

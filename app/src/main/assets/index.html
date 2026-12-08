@@ -177,6 +177,8 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
    <button class="tab" role="tab" data-view="grow" aria-selected="false" data-fr="Progresser">التطوير</button>
    <button class="tab" role="tab" data-view="sel" aria-selected="false" data-fr="Sélection">الانتخاب</button>
    <button class="tab" role="tab" data-view="ped" aria-selected="false" data-fr="Généalogie">النسب</button>
+   <button class="tab" role="tab" data-view="loss" aria-selected="false" data-fr="Pertes d'agneaux">نفوق الخرفان</button>
+   <button class="tab" role="tab" data-view="px" aria-selected="false" data-fr="Prix du marché">أسعار السوق</button>
    <button class="tab" role="tab" data-view="mkt" aria-selected="false" data-fr="Quand vendre">متى تبيع</button>
    <button class="tab" role="tab" data-view="feed" aria-selected="false" data-fr="Aliment">العلف</button>
    <button class="tab" role="tab" data-view="bacct" aria-selected="false" data-fr="Espace boucher">حساب الجزّار</button>
@@ -638,6 +640,8 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
 .ad .acts a,.ad .acts button{border:0;border-radius:999px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
 .ad .call{background:var(--green);color:#fff}
 .ad .cp{background:var(--surface2);color:var(--ink)}
+.ad .vwatch{background:#14251a;color:#fff}
+@media (prefers-color-scheme:dark){.ad .vwatch{background:#eaf0e9;color:#14251a}}
 @media (prefers-color-scheme:dark){.ad .call{background:var(--green2);color:#0d1f12}}
 .ad .del{background:none;color:var(--crit);font-size:12px;padding:9px 6px}
 .filters select{border:0;background:var(--surface);box-shadow:var(--sh);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600;color:var(--ink2)}
@@ -716,6 +720,19 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
     <div class="f"><label data-fr="Votre nom">اسمك</label><input id="adName" placeholder="—"></div>
     <div class="f"><label data-fr="Téléphone">الهاتف</label><input id="adPhone" type="tel" inputmode="tel" placeholder="2x xxx xxx"></div>
     <div class="f full"><label data-fr="Détails">تفاصيل البيع</label><input id="adNote" placeholder="..."></div>
+    <div class="f full"><label data-fr="Vidéo (facultatif)">فيديو (اختياري)</label>
+     <label class="photo-in" for="adVid"><span id="adVidLbl" data-fr="Filmez la bête 15 secondes — elle debout, qui marche">صوّر الحيوان 15 ثانية — واقف ويمشي</span></label>
+     <input id="adVid" type="file" accept="video/*" hidden>
+     <input id="adVidUrl" style="margin-top:8px" placeholder="https://… (YouTube, Drive, Facebook)"></div>
+    <div class="f full"><div class="rules" id="vidRules">
+     <b data-fr="La vidéo vend mieux que la photo.">الفيديو يبيع أكثر من الصورة.</b>
+     <p data-fr="Une photo montre la bête ; une vidéo montre qu'elle marche droit, qu'elle est vive et qu'elle respire bien. L'acheteur qui voit ça ne demande plus à se déplacer deux fois.">الصورة توري الحيوان؛ الفيديو يوري أنّو يمشي مستقيم، وحيّ، ويتنفّس مليح. المشتري اللي يشوف هكذا ما يعودش يتنقّل مرّتين.</p>
+     <ul>
+      <li data-fr="15 à 30 secondes suffisent : de côté pendant qu'elle marche, puis la tête et les dents.">15 إلى 30 ثانية تكفي: من الجنب وهو يمشي، ثمّ الرأس والأسنان.</li>
+      <li data-fr="De jour, téléphone à l'horizontale, sans zoom.">في النهار، الهاتف بالعرض، وبلا تقريب (zoom).</li>
+      <li data-fr="Ne filmez pas une bête qui boite en cachant la patte : l'acheteur le voit à la livraison et vous perdez le client et la réputation.">ما تصوّرش حيوان يعرج وتخبّي الرجل: المشتري يشوفها عند التسليم، وتخسر الحريف والسمعة.</li>
+     </ul>
+    </div></div>
     <div class="f full"><label data-fr="Photo">الصورة</label>
      <label class="photo-in" for="adPhoto"><img id="adPrev" alt="" hidden><span id="adPhotoLbl" data-fr="Photo de l'animal — obligatoire">صورة الحيوان — إجبارية</span></label>
      <input id="adPhoto" type="file" accept="image/*" hidden></div>
@@ -908,6 +925,10 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
  <label class="sw"><div class="tx"><b data-fr="Parler en tunisien">الكلام بالدارجة</b>
   <small data-fr="Les boutons et les titres passent du littéraire au parler de tous les jours.">الأزرار والعناوين تتبدّل من الفصحى للكلام العادي.</small></div>
   <input type="checkbox" id="swDarja"></label>
+
+ <label class="sw"><div class="tx"><b data-fr="Mode simplifié">الوضع المبسّط</b>
+  <small data-fr="N'affiche que l'essentiel : le troupeau, ce qu'il faut faire aujourd'hui, le souk et l'argent. Le reste reste accessible depuis le menu.">ما يوريش كان المهمّ: القطيع، شنوّة لازم اليوم، السوق، والفلوس. الباقي يبقى في القائمة.</small></div>
+  <input type="checkbox" id="swSimple"></label>
 
  <label class="sw"><div class="tx"><b data-fr="Grands caractères">خطّ كبير</b>
   <small data-fr="Agrandit tout le texte et les boutons de l'application.">يكبّر النصّ والأزرار في التطبيق كلّه.</small></div>
@@ -1691,6 +1712,132 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
  <p class="note" data-fr="Gardez ici les numéros que vous utilisez vraiment : un vétérinaire joignable la nuit d'un agnelage vaut plus que n'importe quel calcul de cette application.">احتفظ هنا بالأرقام التي تستعملها فعلًا: بيطري تلقاه ليلة ولادة أنفع لك من كل حسابات هذا التطبيق.</p>
 </section>
 
+
+
+<!-- ============ LAMB LOSSES ============ -->
+<style>
+.lsbig{padding:19px 17px;border-radius:22px;background:var(--surface);box-shadow:var(--sh);margin-top:12px;display:flex;align-items:center;gap:16px}
+.lsbig .ring{flex:0 0 92px;width:92px;height:92px;position:relative}
+.lsbig .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.lsbig .ring .pc{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.lsbig .tx2 b{font-size:15.5px;display:block}
+.lsbig .tx2 p{margin:5px 0 0;font-size:12.8px;color:var(--ink2);line-height:1.6}
+.causes{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.causes li{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;background:var(--surface);box-shadow:var(--sh)}
+.causes b{font-size:13.6px;min-width:96px}
+.causes .mt3{flex:1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.causes .mt3 i{display:block;height:100%;border-radius:99px;background:var(--crit);opacity:.75}
+.causes .n5{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+.first2{padding:16px;border-radius:18px;background:var(--gold-bg);border:1px solid rgba(200,144,28,.3);margin-top:12px}
+.first2 b{font-size:15px;display:block;color:var(--gold)}
+.first2 ol{margin:9px 0 0;padding-inline-start:19px;font-size:13.3px;line-height:1.75}
+.first2 li{margin:6px 0}
+.first2 .hl{color:var(--ink);font-weight:600}
+.losslist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.losslist li{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:13px;background:var(--surface);box-shadow:var(--sh);font-size:13.2px}
+.losslist small{color:var(--ink2);font-size:11.8px;display:block}
+</style>
+<section id="v-loss" role="tabpanel">
+ <div class="sec-h"><h2 data-fr="Pertes d'agneaux">نفوق الخرفان</h2><span data-fr="La perte la plus coûteuse">أغلى خسارة</span></div>
+ <p class="note" data-fr="Un agneau mort ne se voit pas dans les comptes : il n'y a pas de dépense, juste une recette qui n'arrive jamais. C'est pour ça qu'on la laisse passer année après année. Notez chaque perte et sa cause — ce qui se mesure se réduit.">الخروف اللي يموت ما يبانش في الحساب: ما فماش مصروف، فمّا برك مدخول ما جاش. ولهذا تتعدّى سنة بعد سنة. سجّل كل نفوق وسببو — اللي يتقاس، ينقص.</p>
+ <div id="lossBig"></div>
+ <div class="first2">
+  <b data-fr="Les trois premières heures décident">أوّل ثلاث ساعات هي اللي تقرّر</b>
+  <ol>
+   <li data-fr="La première tétée (colostrum) dans les 2 heures. Après 6 heures, l'agneau ne l'absorbe presque plus — il restera sans défenses tout l'hiver."><span class="hl">اللبأ (السرسوب) في أوّل ساعتين.</span> بعد ستّ ساعات يولّي ما يمتصّوش تقريبًا — ويقعد بلا مناعة الشتاء كامل.</li>
+   <li data-fr="Sec et au chaud. Un agneau mouillé dans un courant d'air perd sa chaleur en minutes ; frottez-le à la paille et mettez-le à l'abri du vent."><span class="hl">ناشف ودافي.</span> الخروف المبلّل في مهبّ الريح يفقد حرارتو في دقائق؛ مسّحو بالتبن وحطّو في بلاصة ما فيهاش ريح.</li>
+   <li data-fr="Le nombril désinfecté à l'iode, juste après la naissance. C'est la porte d'entrée des infections qui tuent au 3e ou 4e jour."><span class="hl">السرّة بالإيود</span> مباشرة بعد الولادة. هي باب الجراثيم اللي تقتل في اليوم الثالث أو الرابع.</li>
+   <li data-fr="Une brebis maigre donne un agneau faible. Les six dernières semaines de gestation portent 70 % de la croissance du fœtus — c'est là qu'il faut compléter la ration."><span class="hl">النعجة الضعيفة تولّد خروف ضعيف.</span> آخر ستّة أسابيع من الحمل فيهم 70٪ من نموّ الجنين — هوني لازم تزيد في العلف.</li>
+  </ol>
+ </div>
+
+ <div class="sec-h"><h2 data-fr="Vos causes">أسبابك إنت</h2><span id="lossSeason"></span></div>
+ <ul class="causes" id="lossCauses"></ul>
+ <div class="empty" id="lossCausesEmpty" data-fr="Aucune perte enregistrée — tant mieux. Si cela arrive, notez-la ici.">ما سجّلت حتّى نفوق — وهذا خير. وإذا صار، سجّلو هنا.</div>
+ <p class="note" id="lossAdvice"></p>
+
+ <div class="sec-h"><h2 data-fr="Enregistrer une perte">سجّل نفوقًا</h2></div>
+ <form class="form" id="lossForm">
+  <div class="f"><label data-fr="Date">التاريخ</label><input id="lsD" type="date"></div>
+  <div class="f"><label data-fr="Âge (jours)">العمر (أيام)</label><input id="lsAge" type="number" min="0" max="120" step="1" placeholder="2"></div>
+  <div class="f full"><label data-fr="Cause probable">السبب المرجّح</label>
+   <select id="lsC">
+    <option value="cold" data-fr="Froid / hypothermie">البرد</option>
+    <option value="hunger" data-fr="N'a pas tété / pas de lait">ما رضعش / الأم بلا حليب</option>
+    <option value="diar" data-fr="Diarrhée">الإسهال</option>
+    <option value="lung" data-fr="Pneumonie / toux">التهاب رئوي</option>
+    <option value="birth" data-fr="Mise bas difficile">ولادة عسيرة</option>
+    <option value="rej" data-fr="Rejeté par la mère">الأم رفضتو</option>
+    <option value="navel" data-fr="Infection du nombril">التهاب السرّة</option>
+    <option value="pred" data-fr="Prédateur / accident">افتراس أو حادث</option>
+    <option value="unk" data-fr="Je ne sais pas">ما نعرفش</option>
+   </select></div>
+  <div class="f"><label data-fr="Nombre">العدد</label><input id="lsN" type="number" min="1" max="20" step="1" value="1"></div>
+  <div class="f"><label data-fr="Mère (boucle)">الأم (الترقيم)</label><input id="lsDam" placeholder="—"></div>
+  <div class="f full"><button class="btn" type="button" id="lsAdd" data-fr="Enregistrer">سجّل</button></div>
+ </form>
+ <ul class="losslist" id="lossList"></ul>
+</section>
+
+<!-- ============ MARKET PRICES ============ -->
+<style>
+.pxhero{padding:18px 17px;border-radius:22px;color:#fff;box-shadow:var(--sh);margin-top:12px;position:relative;overflow:hidden;
+ background:linear-gradient(140deg,#2fa96e,#0f5e37)}
+.pxhero::after{content:"";position:absolute;inset-inline-start:-30px;bottom:-44px;width:126px;height:126px;border-radius:50%;background:rgba(255,255,255,.08)}
+.pxhero>*{position:relative;z-index:1}
+.pxhero .n4{font-size:34px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.pxhero .u4{font-size:14px;opacity:.9;margin-inline-start:5px}
+.pxhero .l4{font-size:12.5px;color:rgba(255,255,255,.85);margin-top:3px}
+.pxhero .d4{display:inline-block;margin-top:9px;font-size:13px;font-weight:700;background:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px}
+.pxregs{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:7px}
+.pxregs li{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;background:var(--surface);box-shadow:var(--sh)}
+.pxregs b{font-size:13.8px;min-width:88px}
+.pxregs .mt2{flex:1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.pxregs .mt2 i{display:block;height:100%;border-radius:99px;background:var(--green2)}
+.pxregs .v4{font-weight:700;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.pxregs .c4{font-size:11px;color:var(--ink2);white-space:nowrap}
+.pxrow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.pxcard{padding:14px;border-radius:16px;background:var(--surface);box-shadow:var(--sh)}
+.pxcard .v5{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.pxcard .l5{font-size:11.8px;color:var(--ink2);margin-top:2px}
+</style>
+<section id="v-px" role="tabpanel">
+ <div class="sec-h"><h2 data-fr="Prix du marché">أسعار السوق</h2><span data-fr="D'après les ventes réelles">من بيوعات حقيقية</span></div>
+ <p class="note" data-fr="Chaque vente conclue dans l'application alimente cet indice. Plus les éleveurs l'utilisent, plus il devient juste — et personne ne vous vend ou ne vous achète plus à l'aveugle.">كل بيعة تتمّ في التطبيق تغذّي هذا المؤشّر. كلّما استعمله فلاحة أكثر صار أدقّ — وما عادش حدّ يبيع ولا يشري بالعماية.</p>
+ <div id="pxHero"></div>
+ <div class="pxrow" id="pxCards"></div>
+
+ <div class="sec-h"><h2 data-fr="Par région">حسب الجهة</h2><span id="pxPeriod"></span></div>
+ <ul class="pxregs" id="pxRegs"></ul>
+ <div class="empty" id="pxRegsEmpty" data-fr="Pas encore assez de ventes pour comparer les régions." hidden>ما زال ما فماش بيوعات كافية للمقارنة بين الجهات.</div>
+
+ <div class="sec-h"><h2 data-fr="Noter un prix">سجّل سعرًا</h2></div>
+ <p class="note" data-fr="Vous avez vendu ou vu vendre une bête ? Notez-le. C'est ce qui fait vivre l'indice — trente secondes qui profitent à tous les éleveurs de votre région.">بعت ولا شفت واحد باع؟ سجّلها. هذا اللي يحيّي المؤشّر — ثلاثين ثانية ينتفع بيها كل فلاحة جهتك.</p>
+ <form class="form" id="pxForm">
+  <div class="f"><label data-fr="Type">النوع</label>
+   <select id="pxF1">
+    <option value="lamb" data-fr="Agneau">خروف</option>
+    <option value="ewe" data-fr="Brebis">نعجة</option>
+    <option value="ram" data-fr="Bélier">كبش</option>
+   </select></div>
+  <div class="f"><label data-fr="Région">الجهة</label><select id="pxF2"></select></div>
+  <div class="f"><label data-fr="Poids vif (kg)">الوزن الحي (كغ)</label><input id="pxF3" type="number" step="1" placeholder="40"></div>
+  <div class="f"><label data-fr="Prix total (DT)">الثمن الجملي (د)</label><input id="pxF4" type="number" step="10" placeholder="700"></div>
+  <div class="f"><label data-fr="Date">التاريخ</label><input id="pxF5" type="date"></div>
+  <div class="f"><label data-fr="C'était">هذي كانت</label>
+   <select id="pxF6">
+    <option value="sale" data-fr="Ma vente">بيعة متاعي</option>
+    <option value="obs" data-fr="Un prix vu au souk">سعر شفتو في السوق</option>
+   </select></div>
+  <div class="f full"><button class="btn" type="button" id="pxAddBtn" data-fr="Enregistrer le prix">سجّل السعر</button></div>
+ </form>
+ <p class="note" id="pxOut"></p>
+
+ <div class="sec-h"><h2 data-fr="Derniers prix">آخر الأسعار</h2></div>
+ <ul class="pxregs" id="pxList"></ul>
+ <p class="note" data-fr="Tant que l'application n'a pas de serveur, cet indice ne compte que vos propres saisies et celles faites sur cet appareil. Avec un serveur, il agrège toute votre région — c'est là qu'il devient imbattable.">ما دام التطبيق بلا خادم، هذا المؤشّر يحسب إلّا ما سجّلته إنت على هذا الجهاز. بالخادم يجمع جهتك كاملة — وساعتها ما يغلبو حتّى شي.</p>
+</section>
+
 <!-- ============ MARKET ============ -->
 <style>
 .phase{padding:18px;border-radius:24px;color:#fff;box-shadow:var(--sh);position:relative;overflow:hidden;background:linear-gradient(140deg,#3bb972,#126b3b)}
@@ -2313,14 +2460,14 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
 
 /* ---------- storage ---------- */
 var KEY="ghanam.v1";
-var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
+var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],loss:[],simple:0,carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.loss=p.loss||[];db.simple=p.simple||0;db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
 
 /* ---------- i18n ---------- */
 var lang="ar";
 function t(ar,fr){return lang==="fr"?fr:ar;}
-function L(o){return lang==="fr"?o.fr:o.ar;}
+function L(o){return Array.isArray(o)?(lang==="fr"?o[1]:o[0]):(lang==="fr"?o.fr:o.ar);}
 function setLang(l){
   lang=l;
   var els=document.querySelectorAll("[data-fr]");
@@ -2346,6 +2493,8 @@ function go(v){
   for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-selected",String(bs[i].dataset.view===v));
   var ss=document.querySelectorAll("main > section");
   for(var j=0;j<ss.length;j++)ss[j].classList.toggle("on",ss[j].id==="v-"+v);
+  if(v==="px"&&typeof renderPx==="function")renderPx();
+  if(v==="loss"&&typeof renderLoss==="function")renderLoss();
   window.scrollTo(0,0);
 }
 tabs.addEventListener("click",function(e){var b=e.target.closest(".tab");if(b)go(b.dataset.view);});
@@ -2704,6 +2853,7 @@ var HUB=[
   ["book","book","دفتر القطيع","Registre d'élevage","وثيقة للبيطري والمندوبية والبنك","Document pour le vétérinaire, le CRDA et la banque"],
   ["kpi","chart","مؤشّراتي","Mes indicateurs","الغزارة، الفطام، الإنتاجية مقابل المراجع","Prolificité, sevrage, productivité face aux repères"],
   ["sel","target","من تبقي ومن تبيع","Qui garder, qui réformer","ترتيب النعاج حسب إنتاجيتها الحقيقية","Classement des brebis sur leur productivité réelle"],
+  ["loss","shield","نفوق الخرفان","Pertes d'agneaux","أكبر خسارة خفيّة — قِسها وتنقص","La plus grosse perte cachée — mesurez-la et elle baisse"],
   ["ped","dna","النسب وزواج الأقارب","Généalogie et consanguinité","افحص الكبش مع النعجة قبل التلقيح","Testez le couple avant la lutte"]]},
  {g:["التسمين والعلف","Engraissement et aliment"],items:[
   ["feed","grain","العلف والمخزون","Aliment et stock","احتياج اليوم، وكم يكفيك المخزون","Besoin du jour et jours de stock restants"],
@@ -2797,13 +2947,17 @@ var ROLES=[
   sAr:"نحبّ نشري خروف أو أضحية بلا ما نمشي للسوق",sFr:"Je veux acheter une bête sans aller au souk"}
 ];
 var ROLETABS={
- farmer:["today","home","souk","serv","book","eid","vet","grow","sel","ped","mkt","feed","train","breed"],
- butcher:["today","bacct","souk","serv","eid","mkt","book"],
- buyer:["today","souk","serv","vet","eid","breed"]
+ farmer:["today","home","souk","serv","px","loss","book","eid","vet","grow","sel","ped","mkt","feed","train","breed"],
+ butcher:["today","bacct","souk","serv","px","eid","mkt","book"],
+ buyer:["today","souk","serv","px","eid","breed"]
 };
 function role(){return db.role||"farmer";}
 function applyRole(){
   var allow=ROLETABS[role()]||ROLETABS.farmer;
+  if(db.simple){
+    var keep=role()==="farmer"?["today","home","souk","px"]:role()==="butcher"?["today","bacct","souk","px"]:["today","souk","px","serv"];
+    allow=keep.filter(function(v){return (ROLETABS[role()]||ROLETABS.farmer).indexOf(v)>=0;});
+  }
   var ts=document.querySelectorAll(".tab");
   for(var i=0;i<ts.length;i++){
     var v=ts[i].dataset.view;
@@ -3232,16 +3386,17 @@ function applyPrefs(){
   document.getElementById("speaker").classList.toggle("on",!!db.tts);
   document.getElementById("speaker").innerHTML=svgIcon("speaker",24);
   if(!db.tts)stopSpeak();
-  var m={swDarja:"darja",swBig:"big",swTts:"tts",swWa:"wa",swHelper:"helper",swEidPrev:"eidPreview"};
+  var m={swDarja:"darja",swBig:"big",swTts:"tts",swWa:"wa",swHelper:"helper",swEidPrev:"eidPreview",swSimple:"simple"};
   for(var k in m){var el=document.getElementById(k);if(el)el.checked=!!db[m[k]];}
   var o=document.getElementById("ownName"),h=document.getElementById("helpName");
   if(o&&db.ownName)o.value=db.ownName;
   if(h&&db.helpName)h.value=db.helpName;
 }
-["swDarja","swBig","swTts","swWa","swHelper","swEidPrev"].forEach(function(id){
+["swDarja","swBig","swTts","swWa","swHelper","swEidPrev","swSimple"].forEach(function(id){
   document.getElementById(id).addEventListener("change",function(){
-    db[{swDarja:"darja",swBig:"big",swTts:"tts",swWa:"wa",swHelper:"helper",swEidPrev:"eidPreview"}[id]]=this.checked?1:0;
+    db[{swDarja:"darja",swBig:"big",swTts:"tts",swWa:"wa",swHelper:"helper",swEidPrev:"eidPreview",swSimple:"simple"}[id]]=this.checked?1:0;
     save();applyPrefs();
+    if(id==="swSimple"){applyRole();go("today");return;}
     if(id==="swEidPrev"){renderEid();return;}
     if(id==="swDarja"||id==="swWa")setLang(lang);
   });
@@ -3471,7 +3626,7 @@ function seedSouk(){
   save();
 }
 function fillRegionSelects(){
-  [["adReg",0],["svReg",0],["gbReg",0],["buReg",0],["eSReg",0],["pxReg",0],["rReg",0],["fmReg",0],["prReg",0],["crReg",0],["regFilter",1],["eReg",1]].forEach(function(cfg){
+  [["adReg",0],["svReg",0],["gbReg",0],["buReg",0],["eSReg",0],["pxReg",0],["pxF2",0],["rReg",0],["fmReg",0],["prReg",0],["crReg",0],["regFilter",1],["eReg",1]].forEach(function(cfg){
     var sel=document.getElementById(cfg[0]),cur=sel.value;sel.innerHTML="";
     if(cfg[1]){var o0=document.createElement("option");o0.value="all";o0.textContent=t("كل الجهات","Toutes les régions");sel.appendChild(o0);}
     REGIONS.forEach(function(r,i){var o=document.createElement("option");o.value=i;o.textContent=lang==="fr"?r[1]:r[0];sel.appendChild(o);});
@@ -3524,7 +3679,7 @@ document.getElementById("adPub").addEventListener("click",function(){
     breed:document.getElementById("adBreed").value.trim(),w:parseFloat(document.getElementById("adW").value)||0,
     age:document.getElementById("adAge").value.trim(),price:price,reg:+document.getElementById("adReg").value||0,
     name:name,phone:phone,note:document.getElementById("adNote").value.trim(),
-    img:adPhotoData,d:today.toISOString().slice(0,10),
+    img:adPhotoData,vid:(document.getElementById("adVidUrl").value||"").trim(),d:today.toISOString().slice(0,10),
     fee:feeFor(document.getElementById("adKind").value,cat),paid:0});
   if(!trySave()){db.ads.shift();
     alertNote(t("الصورة كبيرة على ذاكرة المتصفّح. جرّب صورة أصغر.","Photo trop lourde pour la mémoire du navigateur. Essayez une image plus petite."));return;}
@@ -3627,6 +3782,16 @@ function renderSouk(){
         x.mine?waBtn(t("ابعثه على واتساب","Partager sur WhatsApp"),waShare(txtw))
               :waBtn("WhatsApp",waLink(x.phone,t("السلام عليكم، بخصوص إعلانك: ","Bonjour, au sujet de votre annonce : ")+(x.breed||""))));
     }
+    if(x.vid&&/^https:\/\//i.test(x.vid)){
+      var vb2=document.createElement("a");vb2.className="cp vwatch";vb2.href=x.vid;
+      vb2.target="_blank";vb2.rel="noopener";
+      vb2.textContent="▶ "+t("شاهد الفيديو","Voir la vidéo");
+      c.querySelector(".acts").insertBefore(vb2,c.querySelector(".acts").firstChild);
+    }else if(!x.mine&&db.wa&&SHEEP[x.cat]){
+      c.querySelector(".acts").appendChild(waBtn(t("اطلب فيديو","Demander une vidéo"),
+        waLink(x.phone,t("السلام عليكم، بخصوص "+(x.breed||"الحيوان")+" اللي عارضو. تنجّم تبعثلي فيديو قصير وهو واقف ويمشي؟",
+          "Bonjour, au sujet de "+(x.breed||"l'animal")+" que vous proposez. Pourriez-vous m'envoyer une courte vidéo, debout et en marche ?"))));
+    }
     if(x.mine){
       var del=document.createElement("button");del.type="button";del.className="del";del.textContent=t("حذف","Supprimer");
       del.addEventListener("click",function(){db.ads=db.ads.filter(function(z){return z.id!==x.id;});save();renderSouk();});
@@ -3642,6 +3807,10 @@ function renderSouk(){
           wrap.children[2].addEventListener("click",function(){
             var v=parseFloat(wrap.children[1].value)||0;if(v<=0)return;
             x.sold=1;x.soldPrice=v;x.commDue=Math.round(v*COMMISSION*10)/10;
+            if(SHEEP[x.cat]&&x.w>0){
+              db.prices.push({id:"px"+Date.now(),d:today.toISOString().slice(0,10),reg:x.reg||0,
+                cat:x.cat,p:Math.round(v/x.w*100)/100,head:v,w:x.w,src:"sale"});
+            }
             db.tx.push({id:"t"+Date.now(),k:"in",cat:"lamb",a:v,d:today.toISOString().slice(0,10),
               note:t("بيع عبر التطبيق","Vente via l'application")});
             db.tx.push({id:"t"+(Date.now()+1),k:"out",cat:"other",a:x.commDue,d:today.toISOString().slice(0,10),
@@ -4346,6 +4515,244 @@ document.getElementById("cRun").addEventListener("click",function(){
   document.getElementById("revNote").textContent=t(
     "بافتراض أن 60٪ يطلبون التوصيل و35٪ يطلبون الذبح، وأن هامشك على الخدمتين هو 35٪ و30٪ بعد خلاص الناقل والجزّار. "+Math.round(tot/Math.max(1,n))+" دينار من كل أضحية. ارفع العمولة بنقطة واحدة فقط تربح "+Math.round(n*avg/100)+" دينارًا إضافية — لكن كل نقطة تُنفّر البائعين.",
     "En supposant 60 % de livraisons et 35 % d'abattages, avec une marge de 35 % et 30 % après paiement du transporteur et du boucher. Soit "+Math.round(tot/Math.max(1,n))+" DT par bête. Un point de commission en plus rapporte "+Math.round(n*avg/100)+" DT — mais chaque point fait fuir des vendeurs.");
+});
+
+/* ---------- video on an ad ---------- */
+(function(){
+  var inp=document.getElementById("adVid"),lbl=document.getElementById("adVidLbl"),url=document.getElementById("adVidUrl");
+  if(!inp)return;
+  inp.addEventListener("change",function(){
+    var f=inp.files&&inp.files[0];if(!f)return;
+    var mb=(f.size/1048576).toFixed(1);
+    lbl.textContent=t("اخترت فيديو ("+mb+" ميغا) — ناخذ منّو صورة ونحطّها في الإعلان.",
+      "Vidéo choisie ("+mb+" Mo) — une image en sera extraite pour l'annonce.");
+    var v=document.createElement("video");v.preload="metadata";v.muted=true;v.playsInline=true;
+    var u=URL.createObjectURL(f);v.src=u;
+    v.addEventListener("loadeddata",function(){
+      try{v.currentTime=Math.min(1.2,(v.duration||2)/2);}catch(e){}
+    });
+    v.addEventListener("seeked",function(){
+      try{
+        var cv=document.createElement("canvas"),W=720;
+        var sc=Math.min(1,W/(v.videoWidth||W));
+        cv.width=Math.round((v.videoWidth||W)*sc);cv.height=Math.round((v.videoHeight||W)*sc);
+        cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+        adPhotoData=cv.toDataURL("image/jpeg",.72);
+        var pv=document.getElementById("adPrev");
+        if(pv){pv.src=adPhotoData;pv.hidden=false;}
+        var pl=document.getElementById("adPhotoLbl");
+        if(pl)pl.textContent=t("صورة مأخوذة من الفيديو ✓","Image extraite de la vidéo ✓");
+        lbl.textContent=t("أخذنا صورة من الفيديو ✓ — وباش المشتري يشوف الفيديو كامل، ألصق رابطو تحت ولا خلّيه يطلبو منك على واتساب.",
+          "Image extraite ✓ — pour la vidéo entière, collez un lien ci-dessous ou laissez l'acheteur vous la demander sur WhatsApp.");
+      }catch(e){
+        lbl.textContent=t("ما نجّمناش ناخذو صورة من هذا الفيديو. ألصق رابطو تحت.",
+          "Impossible d'extraire une image. Collez plutôt un lien ci-dessous.");
+      }
+      URL.revokeObjectURL(u);
+    });
+    v.addEventListener("error",function(){
+      lbl.textContent=t("ما نجّمناش نقراو الفيديو. ألصق رابطو تحت.","Vidéo illisible. Collez un lien ci-dessous.");
+      URL.revokeObjectURL(u);
+    });
+  });
+  if(url)url.addEventListener("input",function(){
+    var v=url.value.trim();
+    if(v&&!/^https:\/\//i.test(v))url.style.borderColor="var(--crit)";else url.style.borderColor="";
+  });
+})();
+
+/* ---------- lamb losses ---------- */
+var LCAUSE={
+ cold:["البرد","Froid"],hunger:["ما رضعش","Pas de tétée"],diar:["الإسهال","Diarrhée"],
+ lung:["التهاب رئوي","Pneumonie"],birth:["ولادة عسيرة","Mise bas difficile"],rej:["الأم رفضتو","Rejet maternel"],
+ navel:["التهاب السرّة","Infection du nombril"],pred:["افتراس أو حادث","Prédateur / accident"],unk:["ما نعرفش","Inconnue"]};
+var LFIX={
+ cold:["جفّف المولود فورًا وحطّو تحت مصباح أو في صندوق مغطّى بالتبن بعيدًا عن الريح. الخروف المبلّل يفقد حرارتو أسرع بثلاثين مرّة من اليابس.",
+  "Séchez l'agneau tout de suite et placez-le sous lampe ou dans une caisse paillée, à l'abri du vent."],
+ hunger:["راقب أوّل رضعة بعينك. إذا ما رضعش في ساعتين، احلب الأم وأعطيه اللبأ بالقنّينة — 50 مل لكل كيلو من وزنو.",
+  "Surveillez la première tétée. Sans tétée en 2 h, trayez la mère et donnez le colostrum au biberon — 50 ml par kg."],
+ diar:["افصل المصاب فورًا ونظّف الفرشة، وعوّض الماء بمحلول الإماهة. الإسهال يقتل بالجفاف موش بالجرثومة. كلّم البيطري على التلقيح ضد الكوليباسيلوز.",
+  "Isolez, changez la litière, réhydratez. La diarrhée tue par déshydratation. Voyez le vétérinaire pour la vaccination."],
+ lung:["الحظيرة لازم تهوية بلا تيّار هواء مباشر، والفرشة يابسة. الأمونياك من البول هو اللي يفتح الرئة للجراثيم.",
+  "Ventilez sans courant d'air direct et gardez la litière sèche. L'ammoniac fragilise les poumons."],
+ birth:["تدخّل بعد 30 دقيقة من بداية الدفع بلا تقدّم، بيدين نظاف ومدهونة. وراقب النعاج الصغيرة والحوامل بتوائم أكثر من غيرهم.",
+  "Intervenez après 30 min de poussées sans progrès, mains propres et lubrifiées. Surveillez surtout les primipares."],
+ rej:["احبس الأم مع مولودها في قفص صغير 24 إلى 48 ساعة. أغلب النعاج تقبلو. النعجة اللي ترفض مرّتين، أصلحها.",
+  "Enfermez mère et agneau 24 à 48 h en case d'agnelage. Une brebis qui rejette deux fois se réforme."],
+ navel:["غطّس السرّة في اليود مباشرة بعد الولادة، وعاودها بعد 12 ساعة. هذي أرخص وقاية في التربية كاملة.",
+  "Trempez le nombril dans l'iode dès la naissance, puis 12 h après. La prévention la moins chère de tout l'élevage."],
+ pred:["غلّق الحظيرة بالليل في موسم الولادات، وقرّب النعاج القريبة من الولادة للمكان المحروس.",
+  "Fermez la bergerie la nuit en période d'agnelage et rapprochez les brebis proches du terme."],
+ unk:["حاول تسجّل العمر والعلامات (إسهال، سعال، برودة). بعد عشر حالات يبان النمط وحدو.",
+  "Notez l'âge et les signes. Après une dizaine de cas, le schéma apparaît de lui-même."]};
+
+function lossBorn(){
+  var n=0;
+  db.animals.forEach(function(a){(a.ev||[]).forEach(function(e){if(e.k==="lamb")n+=(e.n1||0);});});
+  return n;
+}
+function lossTotal(){return db.loss.reduce(function(x,y){return x+(y.n||1);},0);}
+function renderLoss(){
+  var big=document.getElementById("lossBig");if(!big)return;
+  var born=lossBorn(),dead=lossTotal();
+  var rate=born?Math.min(100,dead/born*100):0;
+  big.innerHTML="";
+  var c=document.createElement("div");c.className="lsbig";
+  var R=40,C=2*Math.PI*R,col=rate<=10?"var(--good)":rate<=20?"var(--warn)":"var(--crit)";
+  c.innerHTML='<div class="ring"><svg viewBox="0 0 100 100">'
+    +'<circle cx="50" cy="50" r="'+R+'" fill="none" stroke="var(--surface2)" stroke-width="11"/>'
+    +'<circle cx="50" cy="50" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="11" stroke-linecap="round" '
+    +'stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-rate/100)).toFixed(1)+'"/></svg>'
+    +'<span class="pc"></span></div><div class="tx2"><b></b><p></p></div>';
+  c.querySelector(".pc").textContent=born?rate.toFixed(0)+"٪":"—";
+  c.querySelector(".pc").style.color=col;
+  c.querySelector("b").textContent=born
+    ? t(dead+" نافق من "+born+" مولود","" +dead+" morts sur "+born+" nés")
+    : t("ما زال ما سجّلتش ولادات","Aucun agnelage enregistré");
+  c.querySelector("p").textContent=born
+    ? (rate<=10?t("هذي نسبة طيّبة. المرجع في تونس بين 10 و20٪ — إنت تحت المرجع.","Bon niveau. La référence est de 10 à 20 % — vous êtes en dessous.")
+      : rate<=20?t("أنت في المعدّل. كل نقطة تنقّصها = خروف زائد تبيعو في آخر الموسم.","Vous êtes dans la moyenne. Chaque point gagné est un agneau vendu en plus.")
+      : t("النسبة عالية. شوف السبب الأوّل تحت — غالبًا سبب واحد يصنع نصف الخسارة.","Taux élevé. Regardez la première cause ci-dessous — souvent une seule cause fait la moitié des pertes."))
+    : t("سجّل ولاداتك في بطاقة كل نعجة، ويتحسب المؤشّر وحدو.","Enregistrez les agnelages dans la fiche de chaque brebis et l'indicateur se calcule seul.");
+  big.appendChild(c);
+
+  var ul=document.getElementById("lossCauses"),emp=document.getElementById("lossCausesEmpty");
+  ul.innerHTML="";
+  var by={};db.loss.forEach(function(x){by[x.c]=(by[x.c]||0)+(x.n||1);});
+  var rows=Object.keys(by).map(function(k){return {c:k,n:by[k]};}).sort(function(a,b){return b.n-a.n;});
+  emp.hidden=rows.length>0;
+  var top=rows.length?rows[0].n:1;
+  rows.forEach(function(x){
+    var li=document.createElement("li");
+    li.innerHTML='<b></b><span class="mt3"><i></i></span><span class="n5"></span>';
+    li.querySelector("b").textContent=L(LCAUSE[x.c]||LCAUSE.unk);
+    li.querySelector(".mt3 i").style.width=Math.round(x.n/top*100)+"%";
+    li.querySelector(".n5").textContent=x.n;
+    ul.appendChild(li);
+  });
+  var adv=document.getElementById("lossAdvice");
+  adv.textContent=rows.length?t("السبب الأوّل عندك: ","Première cause : ")+L(LCAUSE[rows[0].c])+" — "+L(LFIX[rows[0].c]):"";
+  document.getElementById("lossSeason").textContent=dead?t("المجموع "+dead,"Total "+dead):"";
+
+  var ll=document.getElementById("lossList");ll.innerHTML="";
+  db.loss.slice().sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,10).forEach(function(x){
+    var li=document.createElement("li");
+    li.innerHTML='<div style="flex:1"><b></b><small></small></div><button class="x" type="button">×</button>';
+    li.querySelector("b").textContent=L(LCAUSE[x.c]||LCAUSE.unk)+(x.n>1?" ×"+x.n:"");
+    li.querySelector("small").textContent=fmt(new Date(x.d+"T00:00:00"))
+      +(x.age!==null&&x.age!==undefined?" · "+t("العمر "+x.age+" يوم","à "+x.age+" j"):"")
+      +(x.dam?" · "+t("الأم ","mère ")+x.dam:"");
+    li.querySelector(".x").addEventListener("click",function(){
+      db.loss=db.loss.filter(function(z){return z.id!==x.id;});save();renderLoss();
+    });
+    ll.appendChild(li);
+  });
+}
+document.getElementById("lsAdd").addEventListener("click",function(){
+  var ageV=document.getElementById("lsAge").value;
+  db.loss.push({id:"ls"+Date.now(),d:document.getElementById("lsD").value||today.toISOString().slice(0,10),
+    age:ageV===""?null:+ageV,c:document.getElementById("lsC").value,
+    n:Math.max(1,+document.getElementById("lsN").value||1),
+    dam:document.getElementById("lsDam").value.trim()});
+  save();
+  document.getElementById("lsAge").value="";document.getElementById("lsN").value="1";
+  document.getElementById("lsDam").value="";
+  renderLoss();
+});
+
+/* ---------- market prices (farmer-facing, shared store db.prices) ---------- */
+var PXCAT={lamb:["خروف","Agneau"],ewe:["نعجة","Brebis"],ram:["كبش","Bélier"]};
+function pxRecent(ndays){
+  var lim=addD(today,-ndays);
+  return db.prices.filter(function(x){
+    if(!x.p||x.p<=0)return false;
+    var d=new Date(x.d+"T00:00:00");return d>=lim;
+  });
+}
+function pxMean(a){return a.length?a.reduce(function(x,y){return x+y;},0)/a.length:0;}
+function renderPx(){
+  var hero=document.getElementById("pxHero");if(!hero)return;
+  var cards=document.getElementById("pxCards"),regs=document.getElementById("pxRegs");
+  var listBox=document.getElementById("pxList"),empty=document.getElementById("pxRegsEmpty");
+  hero.innerHTML="";cards.innerHTML="";regs.innerHTML="";listBox.innerHTML="";
+
+  var cur=pxRecent(30),prev=db.prices.filter(function(x){
+    if(!x.p||x.p<=0)return false;
+    var d=new Date(x.d+"T00:00:00");return d<addD(today,-30)&&d>=addD(today,-60);
+  });
+
+  var h=document.createElement("div");h.className="pxhero";
+  if(!cur.length){
+    h.innerHTML='<div class="n4">—</div><div class="l4"></div>';
+    h.querySelector(".l4").textContent=t("ما زال ما سجّلت حتّى سعر. سجّل أوّل واحد من تحت ويبدا المؤشّر.",
+      "Aucun prix saisi. Notez le premier ci-dessous et l'indice démarre.");
+    hero.appendChild(h);
+    empty.hidden=false;
+    document.getElementById("pxPeriod").textContent="";
+    return;
+  }
+  empty.hidden=true;
+  var m=pxMean(cur.map(function(x){return x.p;}));
+  var mp=prev.length?pxMean(prev.map(function(x){return x.p;})):null;
+  var dl=mp?((m-mp)/mp*100):null;
+  h.innerHTML='<div><span class="n4"></span><span class="u4"></span></div><div class="l4"></div><div class="d4" hidden></div>';
+  h.querySelector(".n4").textContent=m.toFixed(2);
+  h.querySelector(".u4").textContent=t("دينار / كغ حيّ","DT / kg vif");
+  h.querySelector(".l4").textContent=t("متوسّط آخر 30 يومًا · "+cur.length+" بيعة","Moyenne sur 30 jours · "+cur.length+" ventes");
+  if(dl!==null){
+    var b=h.querySelector(".d4");b.hidden=false;
+    b.textContent=(dl>=0?"▲ +":"▼ ")+Math.abs(dl).toFixed(1)+"٪ "+t("عن الشهر الفارط","vs mois précédent");
+  }
+  hero.appendChild(h);
+
+  var heads=cur.filter(function(x){return x.head>0;}).map(function(x){return x.head;});
+  var lo=Math.min.apply(null,cur.map(function(x){return x.p;}));
+  var hi=Math.max.apply(null,cur.map(function(x){return x.p;}));
+  [[heads.length?Math.round(pxMean(heads))+" "+t("د","DT"):"—",t("متوسّط ثمن الرأس","Prix moyen par tête")],
+   [lo.toFixed(2)+" – "+hi.toFixed(2),t("المجال (د/كغ)","Fourchette (DT/kg)")]].forEach(function(p){
+    var c=document.createElement("div");c.className="pxcard";
+    c.innerHTML='<div class="v5"></div><div class="l5"></div>';
+    c.querySelector(".v5").textContent=p[0];c.querySelector(".l5").textContent=p[1];
+    cards.appendChild(c);
+  });
+
+  document.getElementById("pxPeriod").textContent=t("آخر 30 يومًا","30 derniers jours");
+  var byR={};cur.forEach(function(x){(byR[x.reg|0]=byR[x.reg|0]||[]).push(x.p);});
+  var rows=Object.keys(byR).map(function(k){return {r:+k,v:pxMean(byR[k]),n:byR[k].length};})
+    .sort(function(a,b){return b.v-a.v;});
+  var top=rows.length?rows[0].v:1;
+  rows.forEach(function(x){
+    var li=document.createElement("li");
+    li.innerHTML='<b></b><span class="mt2"><i></i></span><span class="v4"></span><span class="c4"></span>';
+    li.querySelector("b").textContent=regName(x.r);
+    li.querySelector(".mt2 i").style.width=Math.round(x.v/top*100)+"%";
+    li.querySelector(".v4").textContent=x.v.toFixed(2)+" "+t("د","DT");
+    li.querySelector(".c4").textContent="· "+x.n;
+    regs.appendChild(li);
+  });
+
+  db.prices.slice().sort(function(a,b){return a.d<b.d?1:-1;}).slice(0,8).forEach(function(x){
+    var li=document.createElement("li");
+    li.innerHTML='<b></b><span class="c4" style="flex:1"></span><span class="v4"></span>';
+    li.querySelector("b").textContent=L(PXCAT[x.cat]||PXCAT.lamb);
+    li.querySelector(".c4").textContent=regName(x.reg|0)+" · "+fmt(new Date(x.d+"T00:00:00"))
+      +(x.src==="sale"?" · "+t("بيعة","vente"):"");
+    li.querySelector(".v4").textContent=x.p.toFixed(2)+" "+t("د/كغ","DT/kg");
+    listBox.appendChild(li);
+  });
+}
+document.getElementById("pxAddBtn").addEventListener("click",function(){
+  var w=+document.getElementById("pxF3").value||0,tot=+document.getElementById("pxF4").value||0;
+  var out=document.getElementById("pxOut");
+  if(w<=0||tot<=0){out.textContent=t("أدخل الوزن والثمن.","Saisissez le poids et le prix.");return;}
+  db.prices.push({id:"px"+Date.now(),d:document.getElementById("pxF5").value||today.toISOString().slice(0,10),
+    reg:+document.getElementById("pxF2").value||0,cat:document.getElementById("pxF1").value,
+    p:Math.round(tot/w*100)/100,head:tot,w:w,src:document.getElementById("pxF6").value});
+  save();
+  document.getElementById("pxF3").value="";document.getElementById("pxF4").value="";
+  out.textContent=t("تسجّل: "+(tot/w).toFixed(2)+" د للكغ. شكرًا — المؤشّر ولّى أدقّ.",
+    "Enregistré : "+(tot/w).toFixed(2)+" DT/kg. Merci — l'indice gagne en précision.");
+  renderPx();renderIndex();
 });
 
 /* ---------- regional price index ---------- */
@@ -5210,14 +5617,62 @@ function renderServ(){
 }
 
 /* ---------- backup ---------- *//* ---------- backup ---------- */
+function bkName(){return "mazare3-"+today.toISOString().slice(0,10)+".json";}
 document.getElementById("bkOut").addEventListener("click",function(){
   var txt=JSON.stringify(db),box=document.getElementById("bkBox");
-  box.innerHTML='<div class="printout"></div>';
-  box.querySelector(".printout").textContent=txt;
-  try{navigator.clipboard.writeText(txt).then(function(){
-    var n=document.createElement("p");n.className="note";
-    n.textContent=t("تم النسخ. الصقها في رسالة لنفسك أو في ملف نصّي.","Copié. Collez-le dans un message ou un fichier texte.");
-    box.appendChild(n);},function(){});}catch(e){}
+  box.innerHTML="";
+  var row=document.createElement("div");row.className="rowbtns";
+  var dl=document.createElement("button");dl.type="button";
+  dl.textContent=t("احفظ ملفّ النسخة","Enregistrer le fichier");
+  dl.addEventListener("click",function(){
+    var ok=t("تحفظ الملفّ "+bkName()+" — ابعثو لروحك على واتساب ولا حطّو في Drive.",
+      "Fichier "+bkName()+" enregistré — envoyez-le-vous sur WhatsApp ou mettez-le sur Drive.");
+    var no=t("ما نجّمش نحفظ ملفّ هنا. استعمل «انسخ النصّ» ولا زرّ واتساب.",
+      "Enregistrement de fichier impossible ici. Utilisez « Copier » ou WhatsApp.");
+    /* 1 · the Android app exposes a native bridge */
+    if(window.Mazare3&&window.Mazare3.saveFile){
+      try{window.Mazare3.saveFile(bkName(),txt);hint(ok);return;}catch(e){}
+    }
+    /* 2 · published artifact: the platform mediates the save */
+    if(window.claude&&claude.use){
+      claude.use("downloads").then(function(d){
+        if(!d){hint(no);return;}
+        d.save({filename:bkName(),data:txt}).then(function(){hint(ok);},function(){hint(no);});
+      },function(){hint(no);});
+      return;
+    }
+    /* 3 · plain browser */
+    try{
+      var bl=new Blob([txt],{type:"application/json"}),u=URL.createObjectURL(bl);
+      var a=document.createElement("a");a.href=u;a.download=bkName();
+      document.body.appendChild(a);a.click();document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(u);},4000);
+      hint(ok);
+    }catch(e){hint(no);}
+  });
+  var cp=document.createElement("button");cp.type="button";
+  cp.textContent=t("انسخ النصّ","Copier le texte");
+  cp.addEventListener("click",function(){
+    try{navigator.clipboard.writeText(txt).then(function(){
+      hint(t("تم النسخ. الصقها في رسالة لنفسك.","Copié. Collez-le dans un message."));},function(){});}catch(e){}
+  });
+  row.appendChild(dl);row.appendChild(cp);box.appendChild(row);
+  if(db.wa){
+    var wa=document.createElement("a");wa.className="btn";wa.style.marginTop="10px";wa.style.display="block";
+    wa.style.textAlign="center";wa.style.textDecoration="none";
+    wa.href="https://wa.me/?text="+encodeURIComponent(t(
+      "نسخة احتياطية من تطبيق مزارع — "+db.animals.length+" رأس، بتاريخ "+today.toISOString().slice(0,10)+". احفظ الملفّ المرفق.",
+      "Sauvegarde Mazare3 — "+db.animals.length+" têtes, "+today.toISOString().slice(0,10)+"."));
+    wa.target="_blank";wa.rel="noopener";
+    wa.textContent=t("ابعثها لروحك على واتساب","Me l'envoyer sur WhatsApp");
+    box.appendChild(wa);
+  }
+  var pv=document.createElement("div");pv.className="printout";pv.style.marginTop="10px";
+  pv.textContent=txt.length>400?txt.slice(0,400)+" …":txt;box.appendChild(pv);
+  function hint(msg){
+    var old2=box.querySelector(".bkhint");if(old2)old2.remove();
+    var n=document.createElement("p");n.className="note bkhint";n.textContent=msg;box.insertBefore(n,box.children[1]||null);
+  }
 });
 document.getElementById("bkIn").addEventListener("click",function(){
   var box=document.getElementById("bkBox");
