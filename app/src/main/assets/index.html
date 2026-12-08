@@ -207,6 +207,16 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
   <li><button type="button" data-go="eid"><span class="ic">🎁</span><span data-fr="Pack Aïd">باقة العيد</span></button></li>
   <li><button type="button" data-go="bacct"><span class="ic">🧮</span><span data-fr="Espace boucher">حساب الجزّار</span></button></li>
   <li><button type="button" data-go="butch"><span class="ic">🔪</span><span data-fr="Demandes des bouchers">طلبات الجزّارين</span></button></li>
+  <li><button type="button" data-go="px"><span class="ic">📊</span><span data-fr="Prix du marché">أسعار السوق</span></button></li>
+  <li><button type="button" data-go="loss"><span class="ic">🐑</span><span data-fr="Pertes d'agneaux">نفوق الخرفان</span></button></li>
+  <li><button type="button" data-go="serv"><span class="ic">📒</span><span data-fr="Annuaire des services">دليل الخدمات</span></button></li>
+  <li><button type="button" data-go="mkt"><span class="ic">⏱️</span><span data-fr="Quand vendre">متى تبيع</span></button></li>
+  <li><button type="button" data-go="feed"><span class="ic">🌾</span><span data-fr="Aliment et stock">العلف والمخزون</span></button></li>
+  <li><button type="button" data-go="grow"><span class="ic">📈</span><span data-fr="Parcours de progression">مسار التطوير</span></button></li>
+  <li><button type="button" data-go="sel"><span class="ic">🎯</span><span data-fr="Qui garder, qui réformer">من تبقي ومن تبيع</span></button></li>
+  <li><button type="button" data-go="ped"><span class="ic">🧬</span><span data-fr="Généalogie">النسب</span></button></li>
+  <li><button type="button" data-go="breed"><span class="ic">🐏</span><span data-fr="Quelle race">أي سلالة</span></button></li>
+  <li><button type="button" data-go="train"><span class="ic">🎓</span><span data-fr="Formations">الدورات</span></button></li>
   <li><button type="button" data-go="vacc"><span class="ic">💉</span><span data-fr="Vaccinations">التلاقيح</span></button></li>
   <li><button type="button" data-go="kpi"><span class="ic">📈</span><span data-fr="Mes indicateurs">مؤشّراتي</span></button></li>
   <li><button type="button" data-go="book"><span class="ic">📘</span><span data-fr="Registre à présenter">دفتر القطيع</span></button></li>
@@ -348,6 +358,8 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
   <button type="button" data-go="souk" class="wide"><b data-fr="Souk virtuel — acheter et vendre">السوق الافتراضي — بيع وشراء</b><small data-fr="Annonces avec photos et numéros">إعلانات بالصور والأرقام</small></button>
   <button type="button" data-go="vet" class="wide"><b data-fr="Santé du troupeau — vérifier un symptôme">استشارة الصحة — غنمتك مريضة؟</b><small data-fr="Signes, urgences, et demander un vétérinaire">الأعراض، الحالات المستعجلة، وسؤال بيطري</small></button>
   <button type="button" data-go="eid" class="wide"><b data-fr="Pack Aïd — réserver sans aller au souk">باقة العيد — احجز دون سوق</b><small data-fr="Photo, acompte, livraison à domicile">بالصورة، عربون، وتوصيل للمنزل</small></button>
+  <button type="button" data-go="px"><b data-fr="Prix du marché">أسعار السوق</b><small data-fr="Le DT/kg réel près de chez vous">الدينار للكيلو في جهتك</small></button>
+  <button type="button" data-go="loss"><b data-fr="Pertes d'agneaux">نفوق الخرفان</b><small data-fr="Votre taux et sa première cause">نسبتك وأوّل سبب عندك</small></button>
   <button type="button" data-go="vacc"><b data-fr="Vaccinations">التلاقيح</b><small data-fr="Ce qui est dû, et quand">ما حان وقته</small></button>
   <button type="button" data-go="herd"><b data-fr="Troupeau">القطيع</b><small data-fr="Registre, fiches, recherche">السجلّ، البطاقات، البحث</small></button>
   <button type="button" data-go="mkt"><b data-fr="Quand vendre">متى تبيع</b><small data-fr="Aïd, canaux, plan de vente">العيد، القنوات، خطّة البيع</small></button>
@@ -2947,16 +2959,15 @@ var ROLES=[
   sAr:"نحبّ نشري خروف أو أضحية بلا ما نمشي للسوق",sFr:"Je veux acheter une bête sans aller au souk"}
 ];
 var ROLETABS={
- farmer:["today","home","souk","serv","px","loss","book","eid","vet","grow","sel","ped","mkt","feed","train","breed"],
- butcher:["today","train","bacct","souk","serv","px","eid","mkt","book"],
- buyer:["today","train","souk","serv","px","eid","breed"]
+ farmer:["today","souk","home","train"],
+ butcher:["today","souk","bacct","train"],
+ buyer:["today","souk","serv","train"]
 };
 function role(){return db.role||"farmer";}
 function applyRole(){
   var allow=ROLETABS[role()]||ROLETABS.farmer;
   if(db.simple){
-    var keep=role()==="farmer"?["today","home","souk","px"]:role()==="butcher"?["today","bacct","souk","px"]:["today","souk","px","serv"];
-    allow=keep.filter(function(v){return (ROLETABS[role()]||ROLETABS.farmer).indexOf(v)>=0;});
+    allow=allow.slice(0);
   }
   var ts=document.querySelectorAll(".tab");
   for(var i=0;i<ts.length;i++){
