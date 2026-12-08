@@ -153,6 +153,18 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
 .tabs::-webkit-scrollbar{display:none}
 .tab{white-space:nowrap;background:rgba(255,255,255,.14);border:0;border-radius:999px;color:#d9eee2;padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer}
 .tab[aria-selected=true]{color:var(--grad2);background:#fff}
+.qstart{padding:19px 17px;border-radius:22px;color:#fff;box-shadow:var(--sh);margin-top:14px;position:relative;overflow:hidden;
+ background:linear-gradient(140deg,#39b779,#10653a)}
+.qstart::after{content:"";position:absolute;inset-inline-start:-28px;bottom:-44px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.09)}
+.qstart>*{position:relative;z-index:1}
+.qstart b{font-size:17px;display:block}
+.qstart p{margin:7px 0 0;font-size:13.4px;color:rgba(255,255,255,.9);line-height:1.6}
+.qsrow{display:grid;grid-template-columns:1fr 92px;gap:8px;margin-top:13px}
+.qsrow input{padding:12px;border:0;border-radius:14px;background:rgba(255,255,255,.95);color:#14251a;font-size:15px;width:100%}
+.qsrow button{border:0;border-radius:14px;background:#fff;color:#10653a;font-weight:700;font-size:14px;cursor:pointer}
+.qshint{margin-top:9px;font-size:12.3px;color:rgba(255,255,255,.82);line-height:1.6}
+.qsdone{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:13.4px;font-weight:600}
+.qsskip{background:none;border:0;color:rgba(255,255,255,.8);font-size:12.5px;text-decoration:underline;cursor:pointer;margin-top:10px;padding:0}
 </style>
 <header class="top">
  <div class="top-in">
@@ -284,6 +296,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
 </style>
 <section id="v-today" class="on" role="tabpanel">
  <div id="roleBox"></div>
+ <div id="quickStart"></div>
  <div class="hero">
   <h2 data-fr="Par où commencer ?">من أين تبدأ؟</h2>
   <p data-fr="Répondez à 5 questions sur votre région et vos moyens : l'application vous propose la race la mieux adaptée, puis le chemin pour améliorer votre troupeau.">جاوب على 5 أسئلة حول منطقتك وإمكانياتك: التطبيق يقترح عليك السلالة الأنسب، ثم الطريق لتحسين قطيعك.</p>
@@ -937,6 +950,10 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
  <label class="sw"><div class="tx"><b data-fr="Parler en tunisien">الكلام بالدارجة</b>
   <small data-fr="Les boutons et les titres passent du littéraire au parler de tous les jours.">الأزرار والعناوين تتبدّل من الفصحى للكلام العادي.</small></div>
   <input type="checkbox" id="swDarja"></label>
+
+ <label class="sw" id="swNotifRow" hidden><div class="tx"><b data-fr="Rappels sur le téléphone">تذكير على الهاتف</b>
+  <small data-fr="Chaque matin à 7h, une notification pour les vaccins en retard, les agnelages proches et les délais d'attente — même application fermée.">كل صباح على السابعة، إشعار بالتلاقيح المتأخّرة والولادات القريبة ومدّة الانتظار — حتّى والتطبيق مغلوق.</small></div>
+  <input type="checkbox" id="swNotif"></label>
 
  <label class="sw"><div class="tx"><b data-fr="Mode simplifié">الوضع المبسّط</b>
   <small data-fr="N'affiche que l'essentiel : le troupeau, ce qu'il faut faire aujourd'hui, le souk et l'argent. Le reste reste accessible depuis le menu.">ما يوريش كان المهمّ: القطيع، شنوّة لازم اليوم، السوق، والفلوس. الباقي يبقى في القائمة.</small></div>
@@ -2472,8 +2489,8 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
 
 /* ---------- storage ---------- */
 var KEY="ghanam.v1";
-var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],loss:[],simple:0,pubN:0,plus:0,carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.loss=p.loss||[];db.simple=p.simple||0;db.pubN=p.pubN||0;db.plus=p.plus||0;db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
+var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],loss:[],simple:0,pubN:0,plus:0,qsDone:0,notif:0,carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.loss=p.loss||[];db.simple=p.simple||0;db.pubN=p.pubN||0;db.plus=p.plus||0;db.qsDone=p.qsDone||0;db.notif=p.notif||0;db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
 
 /* ---------- i18n ---------- */
@@ -3003,6 +3020,7 @@ function applyRole(){
 function renderRolePick(){
   var box=document.getElementById("roleBox");box.innerHTML="";
   document.getElementById("todayHead").style.display=db.role?"":"none";
+  setTimeout(function(){if(typeof renderQuickStart==="function")renderQuickStart();},0);
   document.getElementById("todoList").style.display=db.role?"":"none";
   if(db.role)return;
   var d=document.createElement("div");d.className="rolepick";
@@ -3150,7 +3168,9 @@ function renderToday(){
     box.appendChild(g);return;
   }
   var ORD={late:0,soon:1,ok:2};
-  rows.sort(function(a,b){return ORD[a.lvl]-ORD[b.lvl];}).forEach(function(r){
+  rows.sort(function(a,b){return ORD[a.lvl]-ORD[b.lvl];});
+  pushReminders(rows);
+  rows.forEach(function(r){
     var d=document.createElement("div");d.className="r "+r.lvl;d.setAttribute("data-go",r.go);
     d.innerHTML='<span class="ic2">'+(ICONS[r.ic]?svgIcon(r.ic,19):r.ic)+'</span><div><b></b><p></p></div><span class="cnt"></span>';
     d.querySelector("b").textContent=L(r);
@@ -4546,6 +4566,93 @@ document.getElementById("cRun").addEventListener("click",function(){
     "بافتراض أن 60٪ يطلبون التوصيل و35٪ يطلبون الذبح، وأن هامشك على الخدمتين هو 35٪ و30٪ بعد خلاص الناقل والجزّار. "+Math.round(tot/Math.max(1,n))+" دينار من كل أضحية. ارفع العمولة بنقطة واحدة فقط تربح "+Math.round(n*avg/100)+" دينارًا إضافية — لكن كل نقطة تُنفّر البائعين.",
     "En supposant 60 % de livraisons et 35 % d'abattages, avec une marge de 35 % et 30 % après paiement du transporteur et du boucher. Soit "+Math.round(tot/Math.max(1,n))+" DT par bête. Un point de commission en plus rapporte "+Math.round(n*avg/100)+" DT — mais chaque point fait fuir des vendeurs.");
 });
+
+(function(){
+  var row=document.getElementById("swNotifRow"),sw=document.getElementById("swNotif");
+  if(!row||!sw)return;
+  if(!(window.Mazare3&&window.Mazare3.setNotify))return;
+  row.hidden=false;
+  try{sw.checked=!!db.notif;}catch(e){}
+  sw.addEventListener("change",function(){
+    db.notif=sw.checked?1:0;save();
+    try{window.Mazare3.setNotify(db.notif?1:0);}catch(e){}
+    if(db.notif&&typeof renderToday==="function")renderToday();
+  });
+})();
+
+/* ---------- hand the day's items to the Android app, so it can notify ---------- */
+function pushReminders(rows){
+  if(!(window.Mazare3&&window.Mazare3.setReminders))return;
+  try{
+    var urgent=rows.filter(function(r){return r.lvl==="late"||r.lvl==="soon";}).slice(0,6)
+      .map(function(r){return {lvl:r.lvl,title:L(r),sub:r.sub||"",n:String(r.n||"")};});
+    window.Mazare3.setReminders(JSON.stringify({d:today.toISOString().slice(0,10),items:urgent}));
+  }catch(e){}
+}
+
+/* ---------- first run: get a herd in fast ---------- */
+function parseTags(v){
+  v=(v||"").trim();if(!v)return [];
+  var out=[];
+  v.split(/[,\u060C\n]+/).forEach(function(part){
+    part=part.trim();if(!part)return;
+    var m=part.match(/^(.*?)(\d+)\s*(?:-|\u2192|\u0625\u0644\u0649|a|to)\s*(\d+)$/i);
+    if(m){
+      var pre=m[1].trim(),a=parseInt(m[2],10),b2=parseInt(m[3],10),pad=m[2].length;
+      if(b2>=a&&b2-a<400){
+        for(var i=a;i<=b2;i++)out.push(pre+String(i).padStart(pad,"0"));
+        return;
+      }
+    }
+    out.push(part);
+  });
+  return out;
+}
+var qsShown=false;
+function renderQuickStart(){
+  var box=document.getElementById("quickStart");if(!box)return;
+  box.innerHTML="";
+  if(!db.role||db.qsDone)return;
+  if(db.animals.length>=5&&!qsShown)return;
+  qsShown=true;
+  var d=document.createElement("div");d.className="qstart";
+  d.innerHTML='<b></b><p></p><div class="qsrow"><input id="qsIn"><button type="button" id="qsGo"></button></div>'
+    +'<p class="qshint"></p><button type="button" class="qsskip" id="qsSkip"></button><div class="qsdone" id="qsDone" hidden></div>';
+  d.querySelector("b").textContent=t("ابدا بقطيعك — دقيقتين","Commencez par votre troupeau — 2 minutes");
+  d.querySelector("p").textContent=t(
+    "اكتب أرقام ترقيمك وبرّا. بلا تواريخ وبلا أوزان — تزيدهم بعد وقت ما تحبّ. المهمّ يكون قطيعك داخل التطبيق اليوم.",
+    "Saisissez vos numéros de boucle, c'est tout. Ni dates ni poids — vous les ajouterez plus tard. L'essentiel est que le troupeau soit dedans aujourd'hui.");
+  var inp=d.querySelector("#qsIn");
+  inp.placeholder=t("TN-26-001 إلى 010","TN-26-001 à 010");
+  d.querySelector("#qsGo").textContent=t("زيدهم","Ajouter");
+  d.querySelector(".qshint").textContent=t(
+    "تنجّم تكتب مجالًا كاملًا: «TN-26-001 إلى 010» يزيد عشرة روس دفعة وحدة. ولا أرقامًا متفرّقة بينهم فاصلة.",
+    "Vous pouvez saisir une plage : « TN-26-001 à 010 » ajoute dix têtes d'un coup. Ou des numéros séparés par des virgules.");
+  var sk=d.querySelector("#qsSkip");
+  sk.textContent=t("نزيدهم بعد","Plus tard");
+  sk.addEventListener("click",function(){db.qsDone=1;save();renderQuickStart();});
+  function add(){
+    var tags=parseTags(inp.value);
+    if(!tags.length)return;
+    var have={};db.animals.forEach(function(a){have[a.tag]=1;});
+    var n=0;
+    tags.forEach(function(tg){
+      if(have[tg])return;
+      db.animals.push({id:"a"+Date.now()+"_"+n,tag:tg,sex:"ewe",breed:"",birth:"",w:0,
+        dam:"",sire:"",st:"maint",ev:[],d:today.toISOString().slice(0,10)});
+      have[tg]=1;n++;
+    });
+    if(!trySave()){alertNote(t("ذاكرة المتصفّح امتلأت.","Mémoire du navigateur pleine."));return;}
+    inp.value="";
+    var dn=d.querySelector("#qsDone");dn.hidden=false;
+    dn.textContent=t("زدنا "+n+" رأس ✓ — القطيع ولّا "+db.animals.length+". تنجّم تكمّل ولا تحلّ «الرئيسية».",
+      "+"+n+" têtes ✓ — troupeau à "+db.animals.length+". Continuez ou ouvrez « Accueil ».");
+    renderHerd();renderHome();renderSel();if(typeof renderKpi==="function")renderKpi();
+  }
+  d.querySelector("#qsGo").addEventListener("click",add);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();add();}});
+  box.appendChild(d);
+}
 
 /* ---------- video on an ad ---------- */
 (function(){
@@ -6864,7 +6971,7 @@ function renderHome(){
   });
 }
 
-function render(){renderToday();renderBnav();renderPlus();renderHub();renderSouk();renderBacct();renderGb();renderButch();renderEid();renderServ();renderSx();renderQA();renderVacc();renderBook();renderKpi();syncFee();renderHome();renderBreeds();renderGrow();renderHerd();renderSel();renderPed();renderMkt();renderFeed();renderFin();renderCal();renderTrain();renderHealth();}
+function render(){renderToday();renderQuickStart();renderBnav();renderPlus();renderHub();renderSouk();renderBacct();renderGb();renderButch();renderEid();renderServ();renderSx();renderQA();renderVacc();renderBook();renderKpi();syncFee();renderHome();renderBreeds();renderGrow();renderHerd();renderSel();renderPed();renderMkt();renderFeed();renderFin();renderCal();renderTrain();renderHealth();}
 seedSouk();seedQA();seedGb();seedBu();seedEid();seedPros();applyPrefs();applyDarja();applyRole();setIcons();renderBnav();
 render();
 })();

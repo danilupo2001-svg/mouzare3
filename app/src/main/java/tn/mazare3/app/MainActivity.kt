@@ -62,6 +62,9 @@ class MainActivity : AppCompatActivity() {
     private val askCamera =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    private val askNotif =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -173,6 +176,21 @@ class MainActivity : AppCompatActivity() {
 
     /** Lets the page hand the user a real file — used by the backup button. */
     inner class Bridge {
+        /** The page hands over the day's tasks; the worker turns them into a notification. */
+        @JavascriptInterface
+        fun setReminders(json: String) {
+            getSharedPreferences(ReminderWorker.PREFS, MODE_PRIVATE)
+                .edit().putString(ReminderWorker.KEY_DATA, json).apply()
+        }
+
+        @JavascriptInterface
+        fun setNotify(on: Int) {
+            getSharedPreferences(ReminderWorker.PREFS, MODE_PRIVATE)
+                .edit().putBoolean(ReminderWorker.KEY_ON, on == 1).apply()
+            ReminderWorker.apply(this@MainActivity, on == 1)
+            if (on == 1) runOnUiThread { askNotif.launch(Manifest.permission.POST_NOTIFICATIONS) }
+        }
+
         @JavascriptInterface
         fun saveFile(name: String, content: String) {
             try {
