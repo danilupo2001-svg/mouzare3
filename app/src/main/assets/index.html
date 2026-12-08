@@ -843,7 +843,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
  <div class="sec-h"><h2 data-fr="Commission sur les ventes">العمولة على البيع</h2></div>
  <div class="commbox">
   <b data-fr="5 % sur chaque vente conclue via l'application">5٪ على كل بيع يتمّ عبر التطبيق</b>
-  <p data-fr="Uniquement si la bête est réellement vendue à un acheteur venu de l'application. Rien n'est prélevé sur une annonce qui ne se vend pas, ni sur une vente que vous avez faite de votre côté. Les abonnés Plus publient sans frais de publication ; la commission reste due.">فقط إذا بِيع الحيوان فعلًا لمشترٍ جاء من التطبيق. لا يُؤخذ شيء على إعلان لم يُبَع، ولا على بيعة أتممتها بنفسك خارج التطبيق. مشتركو «بلس» ينشرون بلا معلوم نشر، والعمولة تبقى مستحقّة.</p>
+  <p data-fr="Uniquement si la bête est réellement vendue à un acheteur venu de l'application. Rien n'est prélevé sur une annonce qui ne se vend pas, ni sur une vente que vous avez faite de votre côté. Les 30 premières annonces sont gratuites, puis 5 DT par annonce. Les abonnés Plus publient toujours sans frais ; la commission reste due.">فقط إذا بِيع الحيوان فعلًا لمشترٍ جاء من التطبيق. لا يُؤخذ شيء على إعلان لم يُبَع، ولا على بيعة أتممتها بنفسك خارج التطبيق. أوّل 30 إعلان حيوان مجانية لكل مستعمل، وبعدها 5 دنانير للإعلان. مشتركو «بلس» ينشرون بلا معلوم نشر دائمًا، والعمولة تبقى مستحقّة.</p>
   <div class="due"><span data-fr="Commissions dues">العمولات المستحقّة عليك</span><span id="commDue">0 د</span></div>
  </div>
  <p class="note" data-fr="Dans l'application : quand une annonce est vendue, touchez « تمّ البيع » et saisissez le prix réel — la commission se calcule toute seule.">داخل التطبيق: عند بيع إعلانك اضغط «تمّ البيع» وأدخل الثمن الحقيقي — تُحسب العمولة وحدها.</p>
@@ -2460,8 +2460,8 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
 
 /* ---------- storage ---------- */
 var KEY="ghanam.v1";
-var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],loss:[],simple:0,carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.loss=p.loss||[];db.simple=p.simple||0;db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
+var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],loss:[],simple:0,pubN:0,carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.loss=p.loss||[];db.simple=p.simple||0;db.pubN=p.pubN||0;db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
 
 /* ---------- i18n ---------- */
@@ -3683,7 +3683,10 @@ document.getElementById("adPub").addEventListener("click",function(){
     fee:feeFor(document.getElementById("adKind").value,cat),paid:0});
   if(!trySave()){db.ads.shift();
     alertNote(t("الصورة كبيرة على ذاكرة المتصفّح. جرّب صورة أصغر.","Photo trop lourde pour la mémoire du navigateur. Essayez une image plus petite."));return;}
-  adPhotoData="";document.getElementById("adPrev").hidden=true;
+  if(document.getElementById("adKind").value!=="want"&&cat!=="feed"&&cat!=="equip"){
+    db.pubN=(db.pubN||0)+1;save();
+  }
+  adPhotoData="";document.getElementById("adVidUrl").value="";document.getElementById("adPrev").hidden=true;
   document.getElementById("adPhotoLbl").textContent=t("صورة الحيوان — إجبارية","Photo de l'animal — obligatoire");
   ["adBreed","adW","adAge","adPrice","adNote"].forEach(function(i){document.getElementById(i).value="";});
   document.getElementById("adForm").open=false;
@@ -4154,24 +4157,35 @@ function renderQA(){
 }
 
 /* ---------- listing fee ---------- */
+var FREEPUBS=30,PUBFEE=5;
+function freeLeft(){return Math.max(0,FREEPUBS-(db.pubN||0));}
 function feeFor(kind,cat){
   if(kind==="want")return 0;
   if(cat==="feed"||cat==="equip")return 0;
-  if(cat==="lamb")return 5;
-  return 10;
+  return freeLeft()>0?0:PUBFEE;
 }
 function syncFee(){
   var k=document.getElementById("adKind").value,c=document.getElementById("adCat").value,f=feeFor(k,c);
   var b=document.getElementById("feeBox");
-  if(!f){b.innerHTML='<b></b><p></p>';
+  var animal=(k!=="want"&&c!=="feed"&&c!=="equip");
+  b.innerHTML='<b></b><p></p>';
+  if(!animal){
     b.querySelector("b").textContent=t("نشر مجاني","Publication gratuite");
     b.querySelector("p").textContent=t("طلبات الشراء وإعلانات العلف والمعدّات بدون معلوم.","Les demandes d'achat et les annonces d'aliment sont sans frais.");
-    return;}
-  b.innerHTML='<b></b><p></p>';
+    return;
+  }
+  var left=freeLeft();
+  if(left>0){
+    b.querySelector("b").textContent=t("مجاني — باقي لك "+left+" إعلان","Gratuit — "+left+" annonces restantes");
+    b.querySelector("p").textContent=t(
+      "أوّل "+FREEPUBS+" إعلان حيوان مجانية بالكامل. بعدها "+PUBFEE+" دنانير للإعلان الواحد. العمولة 5٪ ما تُدفع إلّا إذا بِيع الحيوان فعلًا عبر التطبيق.",
+      "Les "+FREEPUBS+" premières annonces d'animaux sont gratuites. Ensuite "+PUBFEE+" DT par annonce. La commission de 5 % n'est due que si la bête est réellement vendue via l'application.");
+    return;
+  }
   b.querySelector("b").textContent=t("معلوم النشر: "+f+" دنانير","Frais de publication : "+f+" DT");
   b.querySelector("p").textContent=t(
-    "5 د للخروف أو الرخلة، 10 د للنعجة أو الكبش. يُدفع مرّة واحدة، والإعلان يبقى معروضًا حتى تحذفه. رقم هاتفك لا يظهر للمشترين قبل الخلاص.",
-    "5 DT pour un agneau, 10 DT pour une brebis ou un bélier, une seule fois. À la vente conclue via l'application s'ajoute une commission de 5 %. Les abonnés « Plus » sont exemptés des frais de publication.");
+    "استهلكت "+FREEPUBS+" إعلانًا مجانيًا. من هنا "+PUBFEE+" دنانير للإعلان، يُدفع مرّة واحدة والإعلان يبقى معروضًا حتى تحذفه. والعمولة 5٪ ما تُدفع إلّا عند بيع فعلي.",
+    "Vos "+FREEPUBS+" annonces gratuites sont épuisées. Désormais "+PUBFEE+" DT par annonce, payés une fois ; l'annonce reste en ligne jusqu'à ce que vous la retiriez.");
 }
 document.getElementById("adKind").addEventListener("change",syncFee);
 document.getElementById("adCat").addEventListener("change",syncFee);
