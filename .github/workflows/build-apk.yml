@@ -16,14 +16,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: تنصيب Android SDK
-        uses: android-actions/setup-android@v3
+      - name: قبول تراخيص Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: تحضير Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: بناء APK
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: رفع الملفّ
         uses: actions/upload-artifact@v4
