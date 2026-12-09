@@ -8,13 +8,10 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
-    disk:
-      name: data
-      mountPath: /data
-      sizeGB: 1
     envVars:
-      - key: DB_FILE
-        value: /data/mazare3.db
+      # ألصق هنا عنوان قاعدة Postgres (Neon) من لوحة Render — لا تضعه في المستودع
+      - key: DATABASE_URL
+        sync: false
       - key: REPORT_LIMIT
         value: "3"
       # Render يولّد هذا المفتاح وحده ولا يظهر أبدًا في المستودع.
