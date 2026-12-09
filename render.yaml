@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: mouzare3
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DB_FILE
+        value: /data/mazare3.db
+      - key: REPORT_LIMIT
+        value: "3"
+      # Render يولّد هذا المفتاح وحده ولا يظهر أبدًا في المستودع.
+      # تقراه بعد النشر من: Render → الخدمة → Environment
+      - key: ADMIN_TOKEN
+        generateValue: true
