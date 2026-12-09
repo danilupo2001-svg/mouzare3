@@ -8,6 +8,7 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
+    autoDeploy: true
     envVars:
       # ألصق هنا عنوان قاعدة Postgres (Neon) من لوحة Render — لا تضعه في المستودع
       - key: DATABASE_URL
