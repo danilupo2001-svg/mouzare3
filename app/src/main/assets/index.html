@@ -538,11 +538,17 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
 @media (prefers-color-scheme:dark){.chip[aria-pressed=true]{background:var(--green2);color:#10210f}}
 </style>
 <section id="v-herd" role="tabpanel">
+ <p class="note" style="margin-bottom:0" data-fr="Le registre, les vaccins et l'aliment couvrent les ovins et les caprins : gestation de 150 jours, mêmes repères. Les bovins ne sont pas gérés ici — leur gestation est de 283 jours et leurs besoins sont tout autres ; vous pouvez en revanche les acheter et les vendre au souk.">الدفتر والتلاقيح والعلف يخدموا على <b>الغنم والمعز</b>: الحمل 150 يومًا في الاثنين ونفس المؤشّرات. <b>البقر ما يتسجّلش هنا</b> — حملو 283 يومًا واحتياجاتو مختلفة تمامًا، وأي حساب نعطيهولك يكون غالطًا. أمّا في السوق تنجّم تبيعو وتشريه عادي.</p>
  <div class="sec-h"><h2 data-fr="Registre du troupeau">سجل القطيع</h2><span data-fr="Touchez une tête pour sa fiche">اضغط على أي رأس لفتح بطاقته</span></div>
  <form class="form" id="animalForm">
   <div class="f full"><label data-fr="N° de boucle">رقم الترقيم</label>
    <div class="tagrow"><input id="aTag" required placeholder="TN-26-001"><button class="mini" type="button" id="autoTag" data-fr="N° suivant">الرقم الموالي</button></div></div>
-  <div class="f"><label data-fr="Sexe / type">الجنس / النوع</label>
+  <div class="f"><label data-fr="Espèce">النوع</label>
+   <select id="aSp">
+    <option value="sheep" data-fr="Ovin (mouton)">غنم</option>
+    <option value="goat" data-fr="Caprin (chèvre)">معز</option>
+   </select></div>
+  <div class="f"><label data-fr="Sexe / catégorie">الجنس / الفئة</label>
    <select id="aSex">
     <option value="ewe" data-fr="Brebis">نعجة</option>
     <option value="ram" data-fr="Bélier">كبش</option>
@@ -568,6 +574,8 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
   <button class="chip" type="button" data-f="ewe" aria-pressed="false" data-fr="Brebis">النعاج</button>
   <button class="chip" type="button" data-f="ram" aria-pressed="false" data-fr="Béliers">الكباش</button>
   <button class="chip" type="button" data-f="lamb" aria-pressed="false" data-fr="Agneaux">الخرفان</button>
+  <button class="chip" type="button" data-f="sheep" aria-pressed="false" data-fr="Ovins">الغنم</button>
+  <button class="chip" type="button" data-f="goat" aria-pressed="false" data-fr="Caprins">المعز</button>
   <button class="chip" type="button" data-f="out" aria-pressed="false" data-fr="Sortis">الخارجة</button>
  </div>
  <details class="adform" id="batchForm">
@@ -730,6 +738,12 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
        <option value="lamb" data-fr="Agneau / agnelle">خروف / رخلة</option>
        <option value="ewe" data-fr="Brebis">نعجة</option>
        <option value="ram" data-fr="Bélier">كبش</option>
+       <option value="kid" data-fr="Chevreau / chevrette">جدي / عناق</option>
+       <option value="doe" data-fr="Chèvre">معزة</option>
+       <option value="buck" data-fr="Bouc">عتروس</option>
+       <option value="calf" data-fr="Veau / génisse">عجل / عجلة</option>
+       <option value="cow" data-fr="Vache">بقرة</option>
+       <option value="bull" data-fr="Taureau">ثور</option>
       </optgroup>
       <optgroup label="🌾" id="ogB">
        <option value="feed" data-fr="Aliment, foin, paille">علف، دريس، تبن</option>
@@ -1842,6 +1856,12 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
 </style>
 <section id="v-px" role="tabpanel">
  <div class="sec-h"><h2 data-fr="Prix du marché">أسعار السوق</h2><span data-fr="D'après les ventes réelles">من بيوعات حقيقية</span></div>
+ <div class="seg" id="pxSeg">
+  <button type="button" data-g="sheep" aria-pressed="true" data-fr="🐑 Ovins">🐑 الغنم</button>
+  <button type="button" data-g="goat" aria-pressed="false" data-fr="🐐 Caprins">🐐 المعز</button>
+  <button type="button" data-g="cattle" aria-pressed="false" data-fr="🐄 Bovins">🐄 البقر</button>
+ </div>
+ <select id="pxGrp" hidden><option value="sheep">sheep</option><option value="goat">goat</option><option value="cattle">cattle</option></select>
  <p class="note" data-fr="Chaque vente conclue dans l'application alimente cet indice. Plus les éleveurs l'utilisent, plus il devient juste — et personne ne vous vend ou ne vous achète plus à l'aveugle.">كل بيعة تتمّ في التطبيق تغذّي هذا المؤشّر. كلّما استعمله فلاحة أكثر صار أدقّ — وما عادش حدّ يبيع ولا يشري بالعماية.</p>
  <div id="pxHero"></div>
  <div class="pxrow" id="pxCards"></div>
@@ -1858,6 +1878,12 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
     <option value="lamb" data-fr="Agneau">خروف</option>
     <option value="ewe" data-fr="Brebis">نعجة</option>
     <option value="ram" data-fr="Bélier">كبش</option>
+    <option value="kid" data-fr="Chevreau">جدي</option>
+    <option value="doe" data-fr="Chèvre">معزة</option>
+    <option value="buck" data-fr="Bouc">عتروس</option>
+    <option value="calf" data-fr="Veau">عجل</option>
+    <option value="cow" data-fr="Vache">بقرة</option>
+    <option value="bull" data-fr="Taureau">ثور</option>
    </select></div>
   <div class="f"><label data-fr="Région">الجهة</label><select id="pxF2"></select></div>
   <div class="f"><label data-fr="Poids vif (kg)">الوزن الحي (كغ)</label><input id="pxF3" type="number" step="1" placeholder="40"></div>
@@ -2553,6 +2579,35 @@ document.getElementById("todayLbl").textContent=fmt(today);
 /* ---------- breeds ---------- */
 /* traits scored /5 : viande, lait, prolificité, rusticité, besoin en intrants (inverse = économie) */
 var BREEDS=[
+
+ {id:"g_locale",sp:"goat",ar:"المعزة المحلّية",fr:"Chèvre locale",
+  tagAr:"الأكثر انتشارًا — تتحمّل كل الجهات",tagFr:"La plus répandue — rustique partout",
+  tr:{meat:3,milk:2,prol:3,rust:5,eco:5},
+  zone:{north:2,center:3,south:3,oasis:2},goal:{meat:2,milk:1,prolific:2,rustic:3},
+  sys:{ext:3,semi:2,int:0},exp:{new:3,some:2,pro:2},
+  dAr:"معزة البلاد. صغيرة الحجم وقليلة الحليب، أما تعيش على المرعى الفقير وتمشي مسافات طويلة وتندر أن تمرض. أنسب خيار للقطيع المختلط مع الغنم في الوسط والجنوب.",
+  dFr:"La chèvre du pays. Petit format et lait modeste, mais elle vit sur parcours pauvre, marche loin et tombe rarement malade. Le meilleur choix en troupeau mixte avec les ovins."},
+ {id:"g_alpine",sp:"goat",ar:"الألبين",fr:"Alpine",
+  tagAr:"للحليب — تحتاج علفًا ومأوى",tagFr:"Laitière — exige ration et abri",
+  tr:{meat:2,milk:5,prol:4,rust:2,eco:2},
+  zone:{north:3,center:2,south:1,oasis:2},goal:{meat:0,milk:3,prolific:2,rustic:0},
+  sys:{ext:0,semi:2,int:3},exp:{new:0,some:2,pro:3},
+  dAr:"أعلى إنتاج حليب بين ما هو متوفّر في تونس، وتولد توائم بانتظام. أما لا تتحمّل الحرّ ولا المرعى الفقير: بلا علف منتظم ومأوى، إنتاجها ينهار ويمرض قطيعك.",
+  dFr:"La meilleure production laitière disponible en Tunisie, et des portées doubles régulières. Mais elle ne supporte ni la chaleur ni le parcours pauvre : sans ration régulière et abri, la production s'effondre."},
+ {id:"g_shami",sp:"goat",ar:"الدمشقية (الشامي)",fr:"Damascus (Shami)",
+  tagAr:"حليب ولحم — غالية وتحتاج عناية",tagFr:"Lait et viande — chère et exigeante",
+  tr:{meat:4,milk:4,prol:5,rust:2,eco:2},
+  zone:{north:3,center:2,south:1,oasis:2},goal:{meat:2,milk:3,prolific:3,rustic:0},
+  sys:{ext:0,semi:2,int:3},exp:{new:0,some:1,pro:3},
+  dAr:"أكثر السلالات خصوبة: ثلاثة جديان في الولادة ليست نادرة، وتعطي حليبًا ولحمًا معًا. ثمنها مرتفع وتحتاج تغذية جيّدة — ليست لمبتدئ ولا لمرعى فقير.",
+  dFr:"La plus prolifique : les triplés ne sont pas rares, avec lait et viande à la fois. Prix d'achat élevé et alimentation soignée — ni pour un débutant ni pour un parcours pauvre."},
+ {id:"g_saanen",sp:"goat",ar:"السانان",fr:"Saanen",
+  tagAr:"حليب وفير — لا تتحمّل الحرّ",tagFr:"Lait abondant — craint la chaleur",
+  tr:{meat:2,milk:5,prol:3,rust:1,eco:2},
+  zone:{north:3,center:1,south:0,oasis:1},goal:{meat:0,milk:3,prolific:1,rustic:0},
+  sys:{ext:0,semi:1,int:3},exp:{new:0,some:1,pro:3},
+  dAr:"بيضاء وكبيرة وأعلى من الألبين في الحليب، لكنها الأضعف أمام حرارة تونس. لا تصلح إلّا في الشمال وفي حظيرة مظلّلة بتغذية منتظمة.",
+  dFr:"Blanche, grande, encore plus laitière que l'Alpine, mais la plus sensible à la chaleur tunisienne. À réserver au nord, en bâtiment ombragé et ration régulière."},
  {id:"barb",ar:"البربرية",fr:"Barbarine",
   tagAr:"ذات الذيل الأليوي — الوسط والجنوب",tagFr:"Queue grasse — centre et sud",
   tr:{meat:4,milk:2,prol:2,rust:5,eco:5},
@@ -2650,7 +2705,16 @@ ld(ul);
 
 function renderBreeds(){
   var box=document.getElementById("breedList");box.innerHTML="";
-  BREEDS.forEach(function(b){
+  var curSp="";
+  BREEDS.slice().sort(function(a,b){return (a.sp==="goat")-(b.sp==="goat");}).forEach(function(b){
+    var sp=b.sp||"sheep";
+    if(sp!==curSp){
+      curSp=sp;
+      var hh=document.createElement("div");hh.className="sec-h";hh.style.margin="18px 0 8px";
+      hh.innerHTML="<h2></h2>";
+      hh.querySelector("h2").textContent=sp==="goat"?t("سلالات المعز","Races caprines"):t("سلالات الغنم","Races ovines");
+      box.appendChild(hh);
+    }
     var d=document.createElement("details");d.className="bcard";
     d.innerHTML='<summary><div><b></b><small></small></div><span class="chev">▾</span></summary><div class="bd"><p class="ds"></p>'+traitsHTML(b)+'</div>';
     d.querySelector("b").textContent=L(b);
@@ -2659,12 +2723,27 @@ function renderBreeds(){
     d.querySelector(".ds").style.cssText="font-size:13.5px;color:var(--ink2);margin:0 0 4px";
     box.appendChild(d);
   });
-  var sel=document.getElementById("aBreed"),cur=sel.value;
-  sel.innerHTML="";
-  BREEDS.concat([{id:"mix",ar:"مهجّنة",fr:"Croisée"}]).forEach(function(b){
-    var o=document.createElement("option");o.value=b.id;o.textContent=L(b);sel.appendChild(o);});
-  if(cur)sel.value=cur;
+  fillBreedSelect();
 }
+function fillBreedSelect(){
+  var sel=document.getElementById("aBreed");if(!sel)return;
+  var spSel=document.getElementById("aSp"),sp=spSel?spSel.value:"sheep",cur=sel.value;
+  sel.innerHTML="";
+  BREEDS.filter(function(b){return (b.sp||"sheep")===sp;})
+    .concat([{id:"mix",ar:"مهجّنة",fr:"Croisée"}]).forEach(function(b){
+      var o=document.createElement("option");o.value=b.id;o.textContent=L(b);sel.appendChild(o);});
+  if(cur&&sel.querySelector('option[value="'+cur+'"]'))sel.value=cur;
+}
+/* النوع يبدّل السلالات المعروضة وتسميات الجنس */
+(function(){
+  var spSel=document.getElementById("aSp");if(!spSel)return;
+  spSel.addEventListener("change",function(){
+    fillBreedSelect();
+    var m=spSel.value==="goat"?SEXG:SEX;
+    var sx=document.getElementById("aSex");
+    [].forEach.call(sx.options,function(o){if(m[o.value])o.textContent=L(m[o.value]);});
+  });
+})();
 function breedName(id){
   var all=BREEDS.concat([{id:"mix",ar:"مهجّنة",fr:"Croisée"}]);
   for(var i=0;i<all.length;i++)if(all[i].id===id)return L(all[i]);
@@ -2727,6 +2806,11 @@ function renderGrow(){
 
 /* ---------- herd ---------- */
 var SEX={ewe:["نعجة","Brebis"],ram:["كبش","Bélier"],lamb:["خروف تسمين","Agneau engrais"],young:["رخلة","Antenaise"]};
+var SEXG={ewe:["معزة","Chèvre"],ram:["عتروس","Bouc"],lamb:["جدي تسمين","Chevreau engrais"],young:["عناق","Chevrette"]};
+/* النوع يبدّل التسمية فقط — الحمل 150 يومًا في الاثنين، فكل الحسابات تبقى كما هي */
+function spOf(a){return (a&&a.sp)==="goat"?"goat":"sheep";}
+function sexName(a){var m=spOf(a)==="goat"?SEXG:SEX;return L(m[a.sex]||m.ewe);}
+function spName(sp){return sp==="goat"?t("معز","Caprin"):t("غنم","Ovin");}
 var ST={maint:["صيانة","Entretien"],gest:["حامل","Gestante"],lact:["مرضعة","Allaitante"],fat:["تسمين","Engrais"]};
 var OUT={sold:["مُباع","Vendu"],dead:["نافق","Mort"]};
 var EVT={lamb:["ولادة","Agnelage"],weigh:["وزن","Pesée"],care:["علاج / تلقيح","Soin / vaccin"],abort:["إجهاض","Avortement"],note:["ملاحظة","Observation"]};
@@ -2750,6 +2834,7 @@ document.getElementById("animalForm").addEventListener("submit",function(e){
     setTimeout(function(){document.getElementById("aTag").setCustomValidity("");},50);return;
   }
   db.animals.push({id:"a"+Date.now(),tag:tag,sex:document.getElementById("aSex").value,
+    sp:(document.getElementById("aSp")||{value:"sheep"}).value,
     breed:document.getElementById("aBreed").value,birth:document.getElementById("aBirth").value||"",
     dam:document.getElementById("aDam").value.trim(),sire:document.getElementById("aSire").value.trim(),
     w:parseFloat(document.getElementById("aWeight").value)||0,st:document.getElementById("aState").value,
@@ -2783,14 +2868,15 @@ function renderHerd(){
     }
     if(filter==="all")return !a.out;
     if(filter==="out")return !!a.out;
+    if(filter==="sheep"||filter==="goat")return !a.out&&spOf(a)===filter;
     return !a.out&&(filter==="lamb"?(a.sex==="lamb"||a.sex==="young"):a.sex===filter);
   });
   document.getElementById("herdEmpty").style.display=list.length?"none":"block";
   list.forEach(function(a){
     var li=document.createElement("li");if(a.out)li.className="gone";
-    li.innerHTML='<div class="av">'+(a.sex==="ram"?"♂":a.sex==="lamb"?"🐑":"♀")+'</div><div><b></b><small></small></div><span class="pill"></span>';
+    li.innerHTML='<div class="av">'+(spOf(a)==="goat"?"🐐":a.sex==="ram"?"♂":a.sex==="lamb"?"🐑":"♀")+'</div><div><b></b><small></small></div><span class="pill"></span>';
     li.querySelector("b").textContent=a.tag;
-    var bits=[SEX[a.sex][lang==="fr"?1:0],breedName(a.breed)];
+    var bits=[sexName(a),breedName(a.breed)];
     if(age(a))bits.push(age(a));
     if(a.w)bits.push(a.w+" kg");
     li.querySelector("small").textContent=bits.join(" · ");
@@ -3787,7 +3873,7 @@ function renderSouk(){
   var gw=document.getElementById("gbWrap");
   if(gw)gw.style.display=(soukSection==="supply")?"":"none";
   var box=document.getElementById("adList");box.innerHTML="";
-  var SHEEP={lamb:1,ewe:1,ram:1},inSec=function(x){
+  var SHEEP={lamb:1,ewe:1,ram:1,kid:1,doe:1,buck:1,calf:1,cow:1,bull:1},inSec=function(x){
     return soukSection==="sheep"?!!SHEEP[x.cat]:!SHEEP[x.cat];
   };
   var list=db.ads.filter(function(x){
@@ -4921,7 +5007,10 @@ document.getElementById("lsAdd").addEventListener("click",function(){
 });
 
 /* ---------- market prices (farmer-facing, shared store db.prices) ---------- */
-var PXCAT={lamb:["خروف","Agneau"],ewe:["نعجة","Brebis"],ram:["كبش","Bélier"]};
+var PXCAT={lamb:["خروف","Agneau"],ewe:["نعجة","Brebis"],ram:["كبش","Bélier"],
+ kid:["جدي","Chevreau"],doe:["معزة","Chèvre"],buck:["عتروس","Bouc"],
+ calf:["عجل","Veau"],cow:["بقرة","Vache"],bull:["ثور","Taureau"]};
+var PXGRP={lamb:"sheep",ewe:"sheep",ram:"sheep",kid:"goat",doe:"goat",buck:"goat",calf:"cattle",cow:"cattle",bull:"cattle"};
 function pxRecent(ndays){
   var lim=addD(today,-ndays);
   return db.prices.filter(function(x){
@@ -4936,7 +5025,9 @@ function renderPx(){
   var listBox=document.getElementById("pxList"),empty=document.getElementById("pxRegsEmpty");
   hero.innerHTML="";cards.innerHTML="";regs.innerHTML="";listBox.innerHTML="";
 
-  var cur=pxRecent(30),prev=db.prices.filter(function(x){
+  var grp=(document.getElementById("pxGrp")||{value:"sheep"}).value;
+  var inGrp=function(x){return (PXGRP[x.cat]||"sheep")===grp;};
+  var cur=pxRecent(30).filter(inGrp),prev=db.prices.filter(inGrp).filter(function(x){
     if(!x.p||x.p<=0)return false;
     var d=new Date(x.d+"T00:00:00");return d<addD(today,-30)&&d>=addD(today,-60);
   });
@@ -5001,6 +5092,15 @@ function renderPx(){
     listBox.appendChild(li);
   });
 }
+(function(){
+  var seg=document.getElementById("pxSeg");if(!seg)return;
+  seg.addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    [].forEach.call(seg.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b);});
+    document.getElementById("pxGrp").value=b.dataset.g;
+    renderPx();
+  });
+})();
 document.getElementById("pxAddBtn").addEventListener("click",function(){
   var w=+document.getElementById("pxF3").value||0,tot=+document.getElementById("pxF4").value||0;
   var out=document.getElementById("pxOut");
@@ -5010,6 +5110,9 @@ document.getElementById("pxAddBtn").addEventListener("click",function(){
     p:Math.round(tot/w*100)/100,head:tot,w:w,src:document.getElementById("pxF6").value});
   save();
   document.getElementById("pxF3").value="";document.getElementById("pxF4").value="";
+  document.getElementById("pxGrp").value=PXGRP[document.getElementById("pxF1").value]||"sheep";
+  [].forEach.call(document.querySelectorAll("#pxSeg button"),function(x){
+    x.setAttribute("aria-pressed",x.dataset.g===document.getElementById("pxGrp").value);});
   out.textContent=t("تسجّل: "+(tot/w).toFixed(2)+" د للكغ. شكرًا — المؤشّر ولّى أدقّ.",
     "Enregistré : "+(tot/w).toFixed(2)+" DT/kg. Merci — l'indice gagne en précision.");
   renderPx();renderIndex();
@@ -5260,7 +5363,7 @@ document.getElementById("cGo2").addEventListener("click",function(){
   c.querySelector(".sub3").textContent=t("حُرّرت يوم ","Éditée le ")+fmt(today);
   var bd=c.querySelector(".body2");
   [[t("الترقيم","Boucle"),a.tag,null],
-   [t("النوع والسلالة","Type et race"),SEX[a.sex][lang==="fr"?1:0]+" · "+breedName(a.breed),null],
+   [t("النوع والسلالة","Type et race"),spName(spOf(a))+" · "+sexName(a)+" · "+breedName(a.breed),null],
    [t("العمر","Âge"),age(a)||"—",null],
    [t("الوزن المسجّل","Poids enregistré"),a.w?a.w+" kg":"—",null],
    [t("مدّة انتظار الدواء","Délai d'attente"),
@@ -5484,7 +5587,7 @@ function bookHead(){
 function bookRows(){
   return db.animals.map(function(a){
     var st2=stats(a);
-    return [a.tag,SEX[a.sex][lang==="fr"?1:0],breedName(a.breed),
+    return [a.tag,sexName(a),breedName(a.breed),
       a.birth?fmt(new Date(a.birth+"T00:00:00")):"—",age(a)||"—",a.dam||"—",a.sire||"—",
       a.w?String(a.w):"—",a.sex==="ewe"?String(st2.n):"—",a.sex==="ewe"?String(st2.born):"—",a.sex==="ewe"?String(st2.wean):"—",
       a.out?OUT[a.out][lang==="fr"?1:0]+(a.outDate?" "+fmt(new Date(a.outDate+"T00:00:00")):""):ST[a.st][lang==="fr"?1:0]];
@@ -6099,10 +6202,13 @@ var ITEMS=[
 function item(id){for(var i=0;i<ITEMS.length;i++)if(ITEMS[i].id===id)return ITEMS[i];return null;}
 var NEEDS={maint:[2.2,.15],gest:[2.8,.35],lact:[3.6,.45],fat:[4.0,.60]};
 var DEFW={ewe:50,ram:70,lamb:30,young:35};
+/* المعزة أخفّ من النعجة، فوزنها الافتراضي أقلّ */
+var DEFWG={ewe:35,ram:50,lamb:20,young:24};
 function herdNeed(){
   var c=0,f=0,n=0;
   db.animals.filter(function(a){return !a.out;}).forEach(function(a){
-    var w=a.w||DEFW[a.sex]||45,p=NEEDS[a.st]||NEEDS.maint;
+    var dw=spOf(a)==="goat"?DEFWG:DEFW;
+    var w=a.w||dw[a.sex]||45,p=NEEDS[a.st]||NEEDS.maint;
     var ms=w*p[0]/100;c+=ms*p[1];f+=ms*(1-p[1]);n++;
   });
   return {c:c,f:f,n:n};
@@ -6416,7 +6522,7 @@ function openSheet(id){
   document.getElementById("shPrintBox").innerHTML="";
   document.getElementById("shAv").textContent=a.sex==="ram"?"♂":a.sex==="lamb"?"🐑":"♀";
   document.getElementById("shTag").textContent=a.tag;
-  document.getElementById("shSub").textContent=SEX[a.sex][lang==="fr"?1:0]+" · "+breedName(a.breed)+(a.out?" · "+OUT[a.out][lang==="fr"?1:0]:"");
+  document.getElementById("shSub").textContent=sexName(a)+" · "+breedName(a.breed)+(a.out?" · "+OUT[a.out][lang==="fr"?1:0]:"");
   var rows=[[t("تاريخ الولادة","Naissance"),a.birth?fmt(new Date(a.birth+"T00:00:00")):"—"],
             [t("العمر","Âge"),age(a)||"—"],
             [t("الأم","Mère"),a.dam||"—"],[t("الأب","Père"),a.sire||"—"],
@@ -6617,7 +6723,7 @@ document.getElementById("shPrint").addEventListener("click",function(){
   var L1=t("بطاقة فردية — سجل القطيع","FICHE INDIVIDUELLE — REGISTRE D'ÉLEVAGE");
   var out=L1+"\n"+Array(L1.length+1).join("=")+"\n";
   out+=t("الترقيم","Boucle")+" : "+a.tag+"\n";
-  out+=t("النوع","Type")+" : "+SEX[a.sex][lang==="fr"?1:0]+"   "+t("السلالة","Race")+" : "+breedName(a.breed)+"\n";
+  out+=t("النوع","Type")+" : "+spName(spOf(a))+" "+sexName(a)+"   "+t("السلالة","Race")+" : "+breedName(a.breed)+"\n";
   out+=t("الولادة","Naissance")+" : "+(a.birth?fmt(new Date(a.birth+"T00:00:00")):"—")+"   "+t("العمر","Âge")+" : "+(age(a)||"—")+"\n";
   out+=t("الأم","Mère")+" : "+(a.dam||"—")+"   "+t("الأب","Père")+" : "+(a.sire||"—")+"\n";
   out+=t("الحالة","Statut")+" : "+(a.out?OUT[a.out][lang==="fr"?1:0]+(a.outDate?" ("+fmt(new Date(a.outDate+"T00:00:00"))+")":""):ST[a.st][lang==="fr"?1:0])+"\n";
