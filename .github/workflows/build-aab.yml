@@ -1,0 +1,64 @@
+name: بناء AAB موقّع لبلاي ستور
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: تنصيب Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: تحضير Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: استخراج مفتاح التوقيع
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::أضف الأسرار الأربعة في Settings → Secrets and variables → Actions"
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: بناء AAB
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle bundleRelease --no-daemon
+
+      - name: التثبّت أنّه موقّع
+        run: |
+          f=$(ls app/build/outputs/bundle/release/*.aab)
+          unzip -l "$f" | grep -q "META-INF/.*\.RSA\|META-INF/.*\.EC" \
+            && echo "موقَّع ✓" || { echo "::error::الملفّ غير موقّع"; exit 1; }
+          mv "$f" app/build/outputs/bundle/release/mazare3.aab
+
+      - name: رفع الملفّ
+        uses: actions/upload-artifact@v4
+        with:
+          name: mazare3-aab
+          path: app/build/outputs/bundle/release/mazare3.aab
+          if-no-files-found: error
+
+      - name: نشره في Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: aab-${{ github.run_number }}
+          name: مزارع — AAB لبلاي ستور ${{ github.run_number }}
+          body: |
+            ملفّ `.aab` موقّع، جاهز للرفع إلى Google Play Console.
+            ارفعه في: Testing → Closed testing → Create new release.
+          files: app/build/outputs/bundle/release/mazare3.aab
