@@ -1,0 +1,59 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مزارع — الإحصائيات</title><style>
+:root{--bg:#0f1512;--card:#17201b;--line:#243029;--ink:#e8f0ea;--dim:#8fa396;--gr:#4ca771}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font:16px/1.6 system-ui,"Segoe UI",Tahoma,sans-serif;padding:18px;max-width:640px;margin:auto}
+h1{font-size:20px;margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 18px;font-size:14px}
+input,button{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);width:100%}
+button{background:var(--gr);border-color:var(--gr);color:#06130c;font-weight:700;margin-top:10px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.c b{display:block;font-size:30px;line-height:1.1;color:var(--gr)}
+.c span{color:var(--dim);font-size:13px}
+.big{grid-column:1/-1}.big b{font-size:44px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+td{padding:6px 2px;border-bottom:1px solid var(--line)}td:last-child{text-align:left;color:var(--gr);font-weight:700}
+.err{color:#ff8f7a;margin-top:10px}.hid{display:none}
+</style></head><body>
+<h1>مزارع — الإحصائيات</h1>
+<p class="sub">عدد مجهول للأجهزة. لا أسماء ولا هواتف ولا مواقع.</p>
+<div id="log"><input id="k" type="password" placeholder="مفتاح الإشراف (ADMIN_TOKEN)" autocomplete="off">
+<button onclick="go()">عرض</button><div class="err" id="e"></div></div>
+<div id="out" class="hid"></div>
+<script>
+var K="mazare3.admin";
+function esc(s){return String(s).replace(/[<>&]/g,function(c){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[c];});}
+function go(){
+  var k=document.getElementById("k").value.trim();
+  if(!k){document.getElementById("e").textContent="اكتب المفتاح";return;}
+  load(k);
+}
+function load(k){
+  document.getElementById("e").textContent="...";
+  fetch("/api/stats",{headers:{"x-admin":k}}).then(function(r){
+    if(r.status===403)throw new Error("المفتاح غير صحيح");
+    if(!r.ok)throw new Error("خطأ "+r.status);
+    return r.json();
+  }).then(function(d){
+    try{localStorage.setItem(K,k);}catch(e){}
+    document.getElementById("log").className="hid";
+    var o=document.getElementById("out");o.className="";
+    var rows=d.days.slice().reverse().map(function(x){
+      return "<tr><td>"+esc(x.d)+"</td><td>+"+x.c+"</td></tr>";}).join("")
+      ||"<tr><td colspan=2 style=color:#8fa396>ما زال حتّى حدّ</td></tr>";
+    o.innerHTML=
+      '<div class="grid">'
+      +card(d.users,"مستعمل مختلف (المجموع)","big")
+      +card(d.active1,"نشِط اليوم")+card(d.active7,"نشِط هذا الأسبوع")
+      +card(d.new1,"جديد اليوم")+card(d.new7,"جديد هذا الأسبوع")
+      +card(d.returning,"رجع مرّة ثانية")+card(d.active30,"نشِط هذا الشهر")
+      +card(d.publishers,"نشر إعلانًا")+card(d.ads,"إعلان معروض")
+      +'</div><h1 style="font-size:16px">الجدد كلّ يوم</h1><table>'+rows+'</table>'
+      +'<button onclick="location.reload()">تحديث</button>';
+  }).catch(function(err){document.getElementById("e").textContent=err.message;});
+}
+function card(v,t,c){return '<div class="c '+(c||"")+'"><b>'+(v||0)+'</b><span>'+t+'</span></div>';}
+try{var s=localStorage.getItem(K);if(s)load(s);}catch(e){}
+</script></body></html>

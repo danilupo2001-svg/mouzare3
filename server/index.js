@@ -8,6 +8,9 @@
 const express = require("express");
 const { Pool } = require("pg");
 const crypto = require("crypto");
+const fs = require("fs");
+const path = require("path");
+const ADMIN_PAGE = fs.readFileSync(path.join(__dirname, "admin.html"), "utf8");
 
 const PORT = process.env.PORT || 8080;
 const DB_URL = process.env.DATABASE_URL;
@@ -57,6 +60,13 @@ async function initDb() {
       id TEXT PRIMARY KEY, mime TEXT NOT NULL, bytes BYTEA NOT NULL,
       device TEXT, created BIGINT
     );
+
+    CREATE TABLE IF NOT EXISTS devices (
+      device TEXT PRIMARY KEY, first BIGINT, last BIGINT,
+      role TEXT DEFAULT '', n INTEGER DEFAULT 0
+    );
+    CREATE INDEX IF NOT EXISTS devices_last ON devices(last DESC);
+    CREATE INDEX IF NOT EXISTS devices_first ON devices(first DESC);
   `);
   console.log("قاعدة البيانات جاهزة");
 }
@@ -91,6 +101,21 @@ const need = (req, res) => {
   return d;
 };
 const isAdmin = (req) => ADMIN !== "" && req.get("x-admin") === ADMIN;
+
+/* ---- عدّاد المستعملين ----
+   نسجّل فقط المُعرّف المجهول للجهاز + أوّل وآخر استعمال + عدد الفتحات.
+   لا اسم ولا هاتف ولا موقع. */
+function touch(req) {
+  const d = dev(req);
+  if (!d) return;
+  const t = Date.now();
+  const role = (req.query && req.query.role ? String(req.query.role) : "").slice(0, 16);
+  q(`INSERT INTO devices (device, first, last, role, n) VALUES ($1,$2,$2,$3,1)
+     ON CONFLICT (device) DO UPDATE SET last = $2, n = devices.n + 1,
+       role = CASE WHEN $3 <> '' THEN $3 ELSE devices.role END`,
+    [d, t, role]
+  ).catch((e) => console.error("touch:", e.message));
+}
 const S = (v, n = 400) => (v == null ? "" : String(v)).slice(0, n);
 const N = (v) => { const x = parseFloat(v); return Number.isFinite(x) ? x : 0; };
 const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
@@ -132,6 +157,7 @@ app.get("/api/health", wrap(async (_req, res) => {
 
 /* ---- الإعلانات ---- */
 app.get("/api/ads", wrap(async (req, res) => {
+  touch(req);
   const { reg, cat } = req.query;
   const a = [];
   let w = "sold = 0 AND COALESCE(hidden,0) = 0";
@@ -273,7 +299,35 @@ app.delete("/api/device", wrap(async (req, res) => {
   const p = (await q("DELETE FROM prices WHERE device = $1", [d])).rowCount;
   const s = (await q("DELETE FROM services WHERE device = $1", [d])).rowCount;
   await q("DELETE FROM blobs WHERE device = $1", [d]);
+  await q("DELETE FROM devices WHERE device = $1", [d]);
   res.json({ ok: true, ads: a, prices: p, services: s });
+}));
+
+app.get("/admin", (_req, res) => {
+  res.set("Content-Type", "text/html; charset=utf-8").send(ADMIN_PAGE);
+});
+
+/* ---- الإحصائيات (للمالك فقط) ---- */
+app.get("/api/stats", wrap(async (req, res) => {
+  if (!isAdmin(req)) return res.status(403).json({ error: "مفتاح الإشراف غير صحيح" });
+  const DAY = 86400000, t = Date.now();
+  const one = async (sql, p) => (await q(sql, p)).rows[0].c;
+  const days = (await q(
+    `SELECT to_char(to_timestamp(first/1000.0), 'YYYY-MM-DD') AS d, COUNT(*)::int AS c
+       FROM devices WHERE first > $1 GROUP BY 1 ORDER BY 1`, [t - 30 * DAY])).rows;
+  res.json({
+    users:      await one("SELECT COUNT(*)::int c FROM devices"),
+    active1:    await one("SELECT COUNT(*)::int c FROM devices WHERE last > $1", [t - DAY]),
+    active7:    await one("SELECT COUNT(*)::int c FROM devices WHERE last > $1", [t - 7 * DAY]),
+    active30:   await one("SELECT COUNT(*)::int c FROM devices WHERE last > $1", [t - 30 * DAY]),
+    new1:       await one("SELECT COUNT(*)::int c FROM devices WHERE first > $1", [t - DAY]),
+    new7:       await one("SELECT COUNT(*)::int c FROM devices WHERE first > $1", [t - 7 * DAY]),
+    returning:  await one("SELECT COUNT(*)::int c FROM devices WHERE n > 1"),
+    publishers: await one("SELECT COUNT(DISTINCT device)::int c FROM ads"),
+    ads:        await one("SELECT COUNT(*)::int c FROM ads WHERE sold = 0 AND COALESCE(hidden,0) = 0"),
+    prices:     await one("SELECT COUNT(*)::int c FROM prices"),
+    days, time: t
+  });
 }));
 
 initDb()
