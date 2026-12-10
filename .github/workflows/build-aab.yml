@@ -43,6 +43,19 @@ jobs:
             exit 1
           fi
 
+      - name: فحص كلمة السرّ قبل البناء
+        env:
+          KS_PW: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "طول KEYSTORE_PASSWORD: ${#KS_PW} حرفًا (المنتظر 20)"
+          if keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KS_PW" >/dev/null 2>&1; then
+            echo "✅ كلمة السرّ صحيحة"
+            keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KS_PW" | grep -i "alias\|Entry" || true
+          else
+            echo "::error::كلمة السرّ في KEYSTORE_PASSWORD غير صحيحة (طولها ${#KS_PW}). افتح keystore-password.txt وانسخ الـ20 حرفًا بالضبط."
+            exit 1
+          fi
+
       - name: بناء AAB
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
