@@ -43,25 +43,28 @@ jobs:
             exit 1
           fi
 
-      - name: فحص كلمة السرّ قبل البناء
+      - name: فحص كلمة السرّ وتنظيفها
         env:
           KS_PW: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          echo "طول KEYSTORE_PASSWORD: ${#KS_PW} حرفًا (المنتظر 20)"
-          if keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KS_PW" >/dev/null 2>&1; then
+          # نزيل أي فراغ أو سطر جديد جاء مع النسخ
+          CLEAN=$(printf '%s' "$KS_PW" | tr -d '[:space:]')
+          echo "::add-mask::$CLEAN"
+          echo "الطول قبل التنظيف: ${#KS_PW} — بعده: ${#CLEAN}"
+          if keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$CLEAN" >/dev/null 2>&1; then
             echo "✅ كلمة السرّ صحيحة"
-            keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$KS_PW" | grep -i "alias\|Entry" || true
+            echo "KS_PW_CLEAN=$CLEAN" >> "$GITHUB_ENV"
           else
-            echo "::error::كلمة السرّ في KEYSTORE_PASSWORD غير صحيحة (طولها ${#KS_PW}). افتح keystore-password.txt وانسخ الـ20 حرفًا بالضبط."
+            echo "::error::كلمة السرّ في KEYSTORE_PASSWORD غير صحيحة (طولها بعد التنظيف ${#CLEAN}). افتح keystore-password.txt وانسخ الـ20 حرفًا بالضبط."
             exit 1
           fi
 
       - name: بناء AAB
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_PASSWORD: ${{ env.KS_PW_CLEAN }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'upload' }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ env.KS_PW_CLEAN }}
         run: gradle bundleRelease --no-daemon
 
       - name: التثبّت أنّه موقّع
