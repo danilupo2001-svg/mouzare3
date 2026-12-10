@@ -29,7 +29,14 @@ jobs:
             echo "::error::أضف الأسرار الأربعة في Settings → Secrets and variables → Actions"
             exit 1
           fi
-          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          # ننظّف أي فراغات أو أسطر زائدة جاءت من النسخ (Notepad يزيد \r)
+          printf '%s' "$KS_B64" | tr -d '\r\n \t' | base64 -d > "$RUNNER_TEMP/upload.jks"
+          SZ=$(stat -c%s "$RUNNER_TEMP/upload.jks")
+          echo "حجم المفتاح: $SZ بايت"
+          if [ "$SZ" -lt 1000 ]; then
+            echo "::error::المفتاح ناقص — أعد لصق KEYSTORE_BASE64 كاملًا"
+            exit 1
+          fi
 
       - name: بناء AAB
         env:
