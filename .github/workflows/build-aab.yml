@@ -43,21 +43,29 @@ jobs:
             exit 1
           fi
 
-      - name: فحص كلمة السرّ وتنظيفها
+      - name: إيجاد كلمة السرّ الصحيحة
         env:
           KS_PW: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          # نزيل أي فراغ أو سطر جديد جاء مع النسخ
-          CLEAN=$(printf '%s' "$KS_PW" | tr -d '[:space:]')
-          echo "::add-mask::$CLEAN"
-          echo "الطول قبل التنظيف: ${#KS_PW} — بعده: ${#CLEAN}"
-          if keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$CLEAN" >/dev/null 2>&1; then
-            echo "✅ كلمة السرّ صحيحة"
-            echo "KS_PW_CLEAN=$CLEAN" >> "$GITHUB_ENV"
-          else
-            echo "::error::كلمة السرّ في KEYSTORE_PASSWORD غير صحيحة (طولها بعد التنظيف ${#CLEAN}). افتح keystore-password.txt وانسخ الـ20 حرفًا بالضبط."
+          KS="$RUNNER_TEMP/upload.jks"
+          A=$(printf '%s' "$KS_PW")
+          B=$(printf '%s' "$KS_PW" | tr -d '[:space:]')
+          C=$(printf '%s' "$KS_PW" | tr -cd 'A-Za-z0-9+/=')
+          echo "الطول الأصلي: ${#A} — بعد تنظيف الفراغات: ${#B} — بعد ترك الحروف فقط: ${#C}"
+          OK=""
+          for CAND in "$A" "$B" "$C" "${C:0:20}" "${C: -20}" "${B:0:20}" "${B: -20}"; do
+            [ -z "$CAND" ] && continue
+            if keytool -list -keystore "$KS" -storepass "$CAND" >/dev/null 2>&1; then
+              OK="$CAND"; break
+            fi
+          done
+          if [ -z "$OK" ]; then
+            echo "::error::لم تنجح أي صيغة. افتح keystore-password.txt وانسخ الـ20 حرفًا بالنسخ (Ctrl+A ثم Ctrl+C) لا بالكتابة."
             exit 1
           fi
+          echo "::add-mask::$OK"
+          echo "✅ وجدناها (طولها ${#OK})"
+          echo "KS_PW_CLEAN=$OK" >> "$GITHUB_ENV"
 
       - name: بناء AAB
         env:
