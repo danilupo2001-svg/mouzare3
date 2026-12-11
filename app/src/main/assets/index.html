@@ -2526,8 +2526,8 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
 /* ---------- storage ---------- */
 var KEY="ghanam.v1";
 var DEFAULT_SRV="https://mouzare3.onrender.com";
-var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],loss:[],simple:0,pubN:0,plus:0,qsDone:0,notif:0,srv:DEFAULT_SRV,dev:"",srvAt:0,carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.loss=p.loss||[];db.simple=p.simple||0;db.pubN=p.pubN||0;db.plus=p.plus||0;db.qsDone=p.qsDone||0;db.notif=p.notif||0;db.srv=(p.srv===undefined?DEFAULT_SRV:p.srv);db.dev=p.dev||"";db.srvAt=p.srvAt||0;db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
+var db={animals:[],events:[],done:{},grow:{},stock:[],tx:[],ads:[],serv:[],seeded:0,qa:[],qaSeeded:0,vaccLast:"",gb:[],gbSeeded:0,butch:[],buSeeded:0,calib:1,eid:[],eidSeeded:0,resv:[],buys:[],debts:[],role:"",farm:{},proSeeded:0,courses:[],crsSeeded:0,prices:[],loss:[],simple:0,pubN:0,plus:0,qsDone:0,notif:0,srv:DEFAULT_SRV,srvFix:0,dev:"",srvAt:0,carc:[],docs:[],darja:0,big:0,tts:0,wa:1,helper:0,ownName:"",helpName:"",eidPreview:0};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);db.animals=p.animals||[];db.events=p.events||[];db.done=p.done||{};db.grow=p.grow||{};db.stock=p.stock||[];db.tx=p.tx||[];db.ads=p.ads||[];db.serv=p.serv||[];db.seeded=p.seeded||0;db.qa=p.qa||[];db.qaSeeded=p.qaSeeded||0;db.vaccLast=p.vaccLast||"";db.gb=p.gb||[];db.gbSeeded=p.gbSeeded||0;db.butch=p.butch||[];db.buSeeded=p.buSeeded||0;db.calib=p.calib||1;db.eid=p.eid||[];db.eidSeeded=p.eidSeeded||0;db.resv=p.resv||[];db.buys=p.buys||[];db.debts=p.debts||[];db.role=p.role||"";db.farm=p.farm||{};db.proSeeded=p.proSeeded||0;db.courses=p.courses||[];db.crsSeeded=p.crsSeeded||0;db.prices=p.prices||[];db.loss=p.loss||[];db.simple=p.simple||0;db.pubN=p.pubN||0;db.plus=p.plus||0;db.qsDone=p.qsDone||0;db.notif=p.notif||0;db.srv=(p.srv===undefined?DEFAULT_SRV:p.srv);db.srvFix=p.srvFix||0;if(!db.srv&&!db.srvFix){db.srv=DEFAULT_SRV;}db.srvFix=1;db.dev=p.dev||"";db.srvAt=p.srvAt||0;db.carc=p.carc||[];db.docs=p.docs||[];db.darja=p.darja||0;db.big=p.big||0;db.tts=p.tts||0;db.wa=(p.wa===undefined?1:p.wa);db.helper=p.helper||0;db.ownName=p.ownName||"";db.helpName=p.helpName||"";db.eidPreview=p.eidPreview||0;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
 
 /* ---------- i18n ---------- */
@@ -7202,7 +7202,14 @@ function renderHome(){
 
 function render(){renderToday();renderQuickStart();
   if(db.srv&&!window.__synced){window.__synced=1;
-    setTimeout(function(){srvSync().catch(function(){});},1200);}renderBnav();renderPlus();renderHub();renderSouk();renderBacct();renderGb();renderButch();renderEid();renderServ();renderSx();renderQA();renderVacc();renderBook();renderKpi();syncFee();renderHome();renderBreeds();renderGrow();renderHerd();renderSel();renderPed();renderMkt();renderFeed();renderFin();renderCal();renderTrain();renderHealth();}
+    setTimeout(function(){
+      srvSync().catch(function(){
+        /* الخادم المجاني يرقد ويحتاج ~50 ثانية ليستيقظ — نعيد المحاولة مرّتين */
+        setTimeout(function(){srvSync().catch(function(){
+          setTimeout(function(){srvSync().catch(function(){});},35000);
+        });},25000);
+      });
+    },1200);}renderBnav();renderPlus();renderHub();renderSouk();renderBacct();renderGb();renderButch();renderEid();renderServ();renderSx();renderQA();renderVacc();renderBook();renderKpi();syncFee();renderHome();renderBreeds();renderGrow();renderHerd();renderSel();renderPed();renderMkt();renderFeed();renderFin();renderCal();renderTrain();renderHealth();}
 seedSouk();seedQA();seedGb();seedBu();seedEid();seedPros();applyPrefs();applyDarja();applyRole();setIcons();renderBnav();
 render();
 })();
