@@ -6926,8 +6926,8 @@ var MODS=[
    "البيع المباشر لا يبدأ يوم البيع، بل قبله بأشهر.\n— صوّر غنمك وأنت تعلفه، لا يوم البيع فقط.\n— أعطِ ثمنًا واضحًا ولا تساوم كثيرًا؛ الزبون يعود للصدق.\n— اضبط موعد التسليم والتزم به.\n— احتفظ بأرقام من اشترى منك، واتّصل بهم السنة القادمة قبل الناس.\nعائلة اشترت منك مرّة واطمأنّت تعود كل سنة وتجلب غيرها.",
    "La vente directe se prépare des mois à l'avance : photographiez vos bêtes pendant l'engraissement et pas seulement le jour J ; annoncez un prix clair et marchandez peu, le client revient pour la droiture ; tenez l'heure de livraison ; gardez les numéros de vos acheteurs et rappelez-les avant tout le monde l'an prochain."]]}
 ];
-function modPaid(mi){return !!(db.paidCourse||(db.paidMods&&db.paidMods[mi]));}
-function coursePaid(){if(db.paidCourse)return true;for(var i=0;i<MODS.length;i++)if(!(db.paidMods&&db.paidMods[i]))return false;return true;}
+function modPaid(mi){return true;}  /* الدورات صارت مجانية للجميع */
+function coursePaid(){return true;}
 function renderTrain(){
   renderCourses();
   var box=document.getElementById("mods");box.innerHTML="";
@@ -6944,7 +6944,7 @@ function renderTrain(){
     d.querySelector("b").textContent=lang==="fr"?m.fr:m.ar;
     d.querySelector("small").textContent=t(mdone+" من "+m.l.length+" دروس",mdone+" / "+m.l.length+" leçons");
     var mp=d.querySelector(".modp");
-    if(paid){mp.textContent=t("مفتوح ✓","Ouvert ✓");mp.className="modp ok";}
+    if(paid){mp.textContent=t("مجاني ✓","Gratuit ✓");mp.className="modp ok";}
     else{mp.textContent=MOD_PRICE+" "+t("د","DT");mp.className="modp";}
     var ul=document.createElement("ul");ul.className="lessons";
     m.l.forEach(function(Ls,li){
@@ -7017,9 +7017,9 @@ function renderTrain(){
     if(left===0){
       var ok=document.createElement("div");ok.className="unlock open2";
       ok.innerHTML='<b></b><p></p>';
-      ok.querySelector("b").textContent=t("الدورة مفتوحة كاملة ✓","Formation ouverte ✓");
-      ok.querySelector("p").textContent=t("الستّة محاور و"+tot+" درسًا متاحة لك كاملة.",
-        "Les six modules et "+tot+" leçons vous sont ouverts.");
+      ok.querySelector("b").textContent=t("الدورة كاملة ومجانية ✓","Formation complète et gratuite ✓");
+      ok.querySelector("p").textContent=t("الستّة محاور و"+tot+" درسًا مفتوحة لك مجّانًا، بلا خلاص.",
+        "Les six modules et "+tot+" leçons vous sont ouverts gratuitement.");
       pb.appendChild(ok);
     }else{
       var un2=document.createElement("div");un2.className="unlock";
