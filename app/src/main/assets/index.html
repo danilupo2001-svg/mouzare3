@@ -379,7 +379,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
   <button type="button" data-go="breed"><b data-fr="Quelle race">أي سلالة</b><small data-fr="Conseil en 5 questions">نصيحة في 5 أسئلة</small></button>
   <button type="button" data-go="feed"><b data-fr="Aliment et stock">العلف والمخزون</b><small data-fr="Besoin et jours restants">الاحتياج والأيام المتبقّية</small></button>
   <button type="button" data-go="fin"><b data-fr="Finances">المالية</b><small data-fr="Recettes, dépenses, net">المداخيل والمصاريف</small></button>
-  <button type="button" data-go="cal"><b data-fr="Saillie → agnelage">تلقيح ← ولادة</b><small data-fr="Date calculée (150 j)">حساب التاريخ (150 يوم)</small></button>
+  <button type="button" data-go="cal"><b data-fr="Saillie → agnelage">تلقيح ← ولادة</b><small data-fr="Date calculée">150 يوم</small></button>
   <button type="button" data-go="grow"><b data-fr="Mon niveau">مستواي</b><small id="growPct">0%</small></button>
  </div>
 
@@ -3426,7 +3426,7 @@ function setIcons(){
   var bm=document.getElementById("brandMark");if(bm&&!bm.firstChild)bm.innerHTML='<img src="icon-192.png" alt="">';
   var fi=document.getElementById("frmIcon");if(fi)fi.innerHTML=svgIcon("cap",21);
   var ii=document.getElementById("instIcon");if(ii)ii.innerHTML=svgIcon("sheep",24);
-  var qi={hub:"sheep",souk:"market",vet:"stethoscope",vacc:"syringe",herd:"sheep",feed:"grain",cal:"calendar",grow:"chart",eid:"gift",mkt:"clock",breed:"dna",fin:"coins"};
+  var qi={hub:"sheep",souk:"market",vet:"stethoscope",vacc:"syringe",herd:"sheep",feed:"grain",cal:"calendar",grow:"chart",eid:"gift",mkt:"clock",breed:"dna",fin:"coins",loss:"shield",px:"scale"};
   var qs=document.querySelectorAll(".quick button");
   for(var qn=0;qn<qs.length;qn++){
     var kk=qi[qs[qn].dataset.go];if(!kk)continue;
@@ -7193,7 +7193,24 @@ function renderHealth(){
 }
 
 /* ---------- home ---------- */
+/* يخفي المربّعات اللي ما عندها بيانات بعد — تظهر وحدها كي يولّي فيها شي */
+function tuneQuick(){
+  var q=document.querySelector(".quick");if(!q)return;
+  var live=db.animals.filter(function(a){return !a.out;}).length;
+  var show={
+    loss: (db.loss&&db.loss.length)||live>0,
+    grow: live>0,
+    fin:  (db.tx&&db.tx.length)>0,
+    feed: (db.stock&&db.stock.length)>0||live>0,
+    cal:  true
+  };
+  Object.keys(show).forEach(function(k){
+    var b=q.querySelector('[data-go="'+k+'"]');
+    if(b)b.hidden=!show[k];
+  });
+}
 function renderHome(){
+  tuneQuick();
   var soon=db.events.filter(function(e){var n=days(today,new Date(e.d+"T00:00:00"));return n>=0&&n<=30;});
   var live=db.animals.filter(function(a){return !a.out;});
   document.getElementById("k1").textContent=live.length;
@@ -7261,6 +7278,17 @@ render();
 .quick button:nth-child(n){background:var(--surface)}
 .ava2 img{width:100%;height:100%;object-fit:cover;border-radius:13px;display:block}
 .iconb.ava2{overflow:hidden;padding:0}
+</style>
+<style>
+/* مربّعات الدخول السريع: صفوف متساوية ونصّ ما يفيضش */
+.quick{grid-auto-rows:1fr}
+.quick button{min-height:104px}
+.quick button[hidden]{display:none!important}
+.quick .qtx{min-width:0}
+.quick b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.quick small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.86}
+.quick .qi{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;
+  background:rgba(255,255,255,.16);margin-bottom:auto}
 </style>
 </body>
 </html>
