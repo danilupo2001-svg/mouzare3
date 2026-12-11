@@ -3832,7 +3832,7 @@ document.getElementById("adPub").addEventListener("click",function(){
   document.getElementById("adPhotoLbl").textContent=t("صورة الحيوان — إجبارية","Photo de l'animal — obligatoire");
   ["adBreed","adW","adAge","adPrice","adNote"].forEach(function(i){document.getElementById(i).value="";});document.getElementById("adTeeth").value="";
   document.getElementById("adForm").open=false;
-  soukFilter="mine";syncChips("soukFilters",soukFilter);renderSouk();
+  soukFilter="mine";syncChips("soukFilters",soukFilter);renderSouk();renderIndex();
   document.getElementById("adList").scrollIntoView({behavior:"smooth",block:"start"});
 });
 function trySave(){try{localStorage.setItem(KEY,JSON.stringify(db));return true;}catch(e){return false;}}
@@ -5138,12 +5138,40 @@ document.getElementById("pxGo").addEventListener("click",function(){
     reg:+document.getElementById("pxReg").value||0,cat:document.getElementById("pxCat").value,p:p,src:"obs"});
   document.getElementById("pxP").value="";renderIndex();
 });
+/* أسعار مستخرجة من إعلانات السوق نفسها: الثمن ÷ الوزن = دينار/كغ حيّ.
+   ما تحتاج من الفلّاح حتّى إدخال — الإعلان فيه الوزن والثمن أصلًا. */
+var PX_MIN=5, PX_MAX=60;   /* حارس ضدّ الأخطاء المطبعية */
+function adPrices(){
+  var out=[];
+  (db.ads||[]).forEach(function(x){
+    if(!x||x.kind==="want")return;
+    if(x.cat==="feed"||x.cat==="equip")return;
+    var w=parseFloat(x.w)||0, p=parseFloat(x.price)||0;
+    if(w<=0||p<=0)return;
+    var kg=p/w;
+    if(kg<PX_MIN||kg>PX_MAX)return;
+    out.push({id:"adpx-"+x.id,d:x.d,reg:x.reg||0,cat:x.cat,
+      p:Math.round(kg*100)/100,src:"ad",fromAd:1});
+  });
+  return out;
+}
 function renderIndex(){
   var box=document.getElementById("idxBox");box.innerHTML="";
-  var all=db.prices.slice().sort(function(a,b){return a.d<b.d?-1:1;});
+  var mine=db.prices.slice(), fromAds=adPrices();
+  var all=mine.concat(fromAds).sort(function(a,b){return a.d<b.d?-1:1;});
+
+  /* نضيّق على الجهة المختارة إذا فيها أرقام كافية، وإلّا نعمّم ونقولها بصراحة */
+  var regSel=document.getElementById("pxReg");
+  var reg=regSel?(+regSel.value||0):0, regUsed=false;
+  if(reg){
+    var inReg=all.filter(function(x){return (x.reg||0)===reg;});
+    if(inReg.length>=3){all=inReg;regUsed=true;}
+  }
+
   if(!all.length){
     var e=document.createElement("div");e.className="empty";
-    e.textContent=t("لا توجد أسعار بعد. سجّل سعرًا واحدًا وسيبدأ المؤشّر.","Aucun prix encore. Notez-en un et l'indice démarre.");
+    e.textContent=t("ما زال ما فماش أسعار. كلّ إعلان في السوق فيه الوزن والثمن يزيد المؤشّر دقّة — أو سجّل سعرًا بيدك.",
+      "Pas encore de prix. Chaque annonce du souk avec poids et prix nourrit l'indice — ou saisissez-en un.");
     box.appendChild(e);return;
   }
   var byW={};
@@ -5177,8 +5205,15 @@ function renderIndex(){
   }
   c.querySelector(".rng").textContent=t("مجال هذا الأسبوع: "+lo.toFixed(1)+" إلى "+hi.toFixed(1)+" د — إن عُرض عليك فوق "+hi.toFixed(1)+" فأنت تدفع أكثر من السوق.",
     "Fourchette de la semaine : "+lo.toFixed(1)+" à "+hi.toFixed(1)+" DT — au-dessus de "+hi.toFixed(1)+", vous payez plus que le marché.");
-  c.querySelector(".src2").textContent=t("محسوب من "+all.length+" سعرًا سجّلتها أنت. في النسخة الحقيقية يُحسب من صفقات كل الجزّارة في جهتك، وهذا ما يجعله دقيقًا.",
-    "Calculé sur "+all.length+" relevés saisis par vous. Dans la version réelle, il agrège les achats de tous les bouchers de votre région.");
+  var nAd=all.filter(function(x){return x.fromAd;}).length, nMe=all.length-nAd;
+  var parts=[];
+  if(nAd)parts.push(t(nAd+" من إعلانات السوق",nAd+" depuis les annonces"));
+  if(nMe)parts.push(t(nMe+" سجّلتها بيدك",nMe+" saisis à la main"));
+  c.querySelector(".src2").textContent=
+    t("محسوب من "+all.length+" سعرًا: "+parts.join(" و")+". "
+      +(regUsed?"في "+regName(reg)+".":"من كلّ الجهات — ما زال ما فماش أرقام كافية في جهتك."),
+      "Calculé sur "+all.length+" prix : "+parts.join(", ")+". "
+      +(regUsed?"Dans "+regName(reg)+"." : "Toutes régions — pas encore assez de relevés dans la vôtre."));
   box.appendChild(c);
 }
 
