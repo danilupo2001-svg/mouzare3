@@ -173,6 +173,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
    <div class="brand"><h1 data-fr="Mazare3">مزارع</h1><p data-fr="Pour tout éleveur, petit ou grand">لكل فلاح، صغيرًا كان أو كبيرًا</p></div>
    <button class="lang" id="langBtn" type="button" hidden>Français</button>
    <div class="hacts">
+    <button class="iconb" id="backBtn" type="button" aria-label="رجوع" hidden></button>
     <button class="iconb" id="bellBtn" type="button" aria-label="alerts"><span class="bi2"></span><i class="bdot" id="bellDot" hidden></i></button>
     <button class="iconb ava2" id="avaBtn" type="button" aria-label="profil"></button>
     <button class="burger" id="burger" type="button" aria-label="menu"><span></span><span></span><span></span></button>
@@ -2559,8 +2560,26 @@ document.getElementById("langBtn").addEventListener("click",function(){setLang(l
 
 /* ---------- tabs ---------- */
 var tabs=document.getElementById("tabs");
-function go(v){
+var VSTACK=[];            /* المشاهد اللي عدّينا عليها */
+var CURV="today";
+function updBack(){
+  var b=document.getElementById("backBtn");
+  if(b)b.hidden=!VSTACK.length;
+}
+function goBack(){
+  if(!VSTACK.length)return false;
+  var prev=VSTACK.pop();
+  go(prev,true);
+  return true;
+}
+function go(v,isBack){
   stopSpeak();
+  if(!isBack&&v!==CURV){
+    VSTACK.push(CURV);
+    if(VSTACK.length>25)VSTACK.shift();
+    try{history.pushState({v:v},"","");}catch(e){}
+  }
+  CURV=v;updBack();
   setTimeout(renderBnav,0);
   var bs=tabs.querySelectorAll(".tab");
   for(var i=0;i<bs.length;i++)bs[i].setAttribute("aria-selected",String(bs[i].dataset.view===v));
@@ -2569,6 +2588,21 @@ function go(v){
   if(v==="px"&&typeof renderPx==="function")renderPx();
   if(v==="loss"&&typeof renderLoss==="function")renderLoss();
   window.scrollTo(0,0);
+}
+(function(){
+  var bb=document.getElementById("backBtn");
+  if(bb){
+    bb.innerHTML=svgIconSafe();
+    bb.addEventListener("click",function(){goBack();});
+  }
+  /* زرّ الرجوع المادّي في أندرويد: يرجّع مشهدًا واحدًا بدل ما يسكّر التطبيق */
+  window.addEventListener("popstate",function(ev){
+    if(VSTACK.length){var prev=VSTACK.pop();go(prev,true);}
+  });
+})();
+function svgIconSafe(){
+  /* سهم رجوع يتّجه حسب اتجاه الصفحة */
+  return '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l-7 7 7 7"/></svg>';
 }
 tabs.addEventListener("click",function(e){var b=e.target.closest(".tab");if(b)go(b.dataset.view);});
 document.addEventListener("click",function(e){var q=e.target.closest("[data-go]");if(q)go(q.dataset.go);});
@@ -3047,6 +3081,19 @@ function navBadge(k){
   }
   return false;
 }
+/* تبديل الدور مع إمكانية التراجع — واحد ينجّم يضغط بالغلط */
+var PREVROLE=null;
+function roleSwitch(k){
+  PREVROLE=db.role;
+  db.role=k;save();applyRole();renderToday();
+  if(PREVROLE&&PREVROLE!==k&&typeof alertNote==="function"){
+    try{
+      var nm={farmer:["فلاح","Éleveur"],butcher:["جزّار","Boucher"],buyer:["مواطن مشتري","Acheteur"]};
+      alertNote(t("ولّيت "+L(nm[k]||["",""])+". إذا ضغطت بالغلط، ارجع من زرّ الرجوع فوق واختار "+L(nm[PREVROLE]||["",""])+".",
+                  "Vous êtes maintenant "+L(nm[k]||["",""])+". Si c'était une erreur, revenez et choisissez "+L(nm[PREVROLE]||["",""])+"."));
+    }catch(e){}
+  }
+}
 function renderBnav(){
   var nav=document.getElementById("bottomNav");if(!nav)return;
   var items=(BNAV[role()]||BNAV.farmer).slice();
@@ -3114,7 +3161,7 @@ function applyRole(){
       b2.querySelector("b").textContent=L(r);
       b2.querySelector("small").textContent=lang==="fr"?r.sFr:r.sAr;
       b2.addEventListener("click",function(){
-        db.role=r.k;save();applyRole();renderToday();
+        roleSwitch(r.k);
         go(r.k==="butcher"?"bacct":"today");
       });
       sw.appendChild(b2);
@@ -3139,7 +3186,7 @@ function renderRolePick(){
     b2.querySelector("b").textContent=L(r);
     b2.querySelector("small").textContent=lang==="fr"?r.sFr:r.sAr;
     b2.addEventListener("click",function(){
-      db.role=r.k;save();applyRole();renderToday();
+      roleSwitch(r.k);
       go(r.k==="butcher"?"bacct":"today");
     });
     rs.appendChild(b2);
@@ -7342,6 +7389,11 @@ render();
 .quick small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;opacity:.86}
 .quick .qi{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;
   background:rgba(255,255,255,.16);margin-bottom:auto}
+</style>
+<style>
+#backBtn svg{transform:scaleX(-1)}           /* عربي: السهم لليمين */
+html[dir="ltr"] #backBtn svg{transform:none}
+#backBtn[hidden]{display:none!important}
 </style>
 </body>
 </html>
