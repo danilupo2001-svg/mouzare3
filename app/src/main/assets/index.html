@@ -553,7 +553,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
     <option value="ewe" data-fr="Brebis">نعجة</option>
     <option value="ram" data-fr="Bélier">كبش</option>
     <option value="lamb" data-fr="Agneau (engrais)">خروف (تسمين)</option>
-    <option value="young" data-fr="Antenaise">رخلة</option>
+    <option value="young" data-fr="Antenaise">فطيمة</option>
    </select></div>
   <div class="f"><label data-fr="Race">السلالة</label><select id="aBreed"></select></div>
   <div class="f"><label data-fr="Date de naissance">تاريخ الولادة</label><input id="aBirth" type="date"></div>
@@ -2814,7 +2814,7 @@ function renderGrow(){
 }
 
 /* ---------- herd ---------- */
-var SEX={ewe:["نعجة","Brebis"],ram:["كبش","Bélier"],lamb:["خروف تسمين","Agneau engrais"],young:["رخلة","Antenaise"]};
+var SEX={ewe:["نعجة","Brebis"],ram:["كبش","Bélier"],lamb:["خروف تسمين","Agneau engrais"],young:["فطيمة","Antenaise"]};
 var SEXG={ewe:["معزة","Chèvre"],ram:["عتروس","Bouc"],lamb:["جدي تسمين","Chevreau engrais"],young:["عناق","Chevrette"]};
 /* النوع يبدّل التسمية فقط — الحمل 150 يومًا في الاثنين، فكل الحسابات تبقى كما هي */
 function spOf(a){return (a&&a.sp)==="goat"?"goat":"sheep";}
