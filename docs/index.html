@@ -735,7 +735,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
     <div class="f"><label data-fr="Catégorie">الصنف</label>
      <select id="adCat">
       <optgroup label="🐑" id="ogA">
-       <option value="lamb" data-fr="Agneau / agnelle">خروف / رخلة</option>
+       <option value="lamb" data-fr="Agneau">خروف</option>
        <option value="ewe" data-fr="Brebis">نعجة</option>
        <option value="ram" data-fr="Bélier">كبش</option>
        <option value="kid" data-fr="Chevreau / chevrette">جدي / عناق</option>
@@ -754,6 +754,15 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
     <div class="f"><label data-fr="Race / produit">السلالة / المنتوج</label><input id="adBreed" placeholder="البربرية"></div>
     <div class="f"><label data-fr="Poids (kg)">الوزن (كغ)</label><input id="adW" type="number" step="1" placeholder="42"></div>
     <div class="f"><label data-fr="Âge">العمر</label><input id="adAge" placeholder="8 أشهر"></div>
+    <div class="f"><label data-fr="Dentition">السنّ</label>
+     <select id="adTeeth">
+      <option value="" data-fr="—">—</option>
+      <option value="haleeb" data-fr="Dents de lait">حليب</option>
+      <option value="thni" data-fr="2 dents">ثني</option>
+      <option value="rbaa" data-fr="4 dents">رباع</option>
+      <option value="sdas" data-fr="6 dents">سداس</option>
+      <option value="jame" data-fr="Bouche pleine">جامع</option>
+     </select></div>
     <div class="f"><label data-fr="Prix (DT)">الثمن (دينار)</label><input id="adPrice" type="number" step="10" placeholder="850"></div>
     <div class="f"><label data-fr="Région">الجهة</label><select id="adReg"></select></div>
     <div class="f"><label data-fr="Votre nom">اسمك</label><input id="adName" placeholder="—"></div>
@@ -3706,7 +3715,10 @@ var REGIONS=[["تونس","Tunis"],["أريانة","Ariana"],["بن عروس","Be
  ["القيروان","Kairouan"],["القصرين","Kasserine"],["سيدي بوزيد","Sidi Bouzid"],["سوسة","Sousse"],["المنستير","Monastir"],
  ["المهدية","Mahdia"],["صفاقس","Sfax"],["قفصة","Gafsa"],["توزر","Tozeur"],["قبلي","Kébili"],["قابس","Gabès"],
  ["مدنين","Médenine"],["تطاوين","Tataouine"]];
-var ADCAT={lamb:["خروف / رخلة","Agneau"],ewe:["نعجة","Brebis"],ram:["كبش","Bélier"],feed:["علف وتبن","Aliment"],equip:["معدّات وأدوات","Matériel"]};
+var TEETH={haleeb:["حليب","Dents de lait"],thni:["ثني","2 dents"],
+ rbaa:["رباع","4 dents"],sdas:["سداس","6 dents"],jame:["جامع","Bouche pleine"]};
+function teethName(v){return (v&&TEETH[v])?L(TEETH[v]):"";}
+var ADCAT={lamb:["خروف","Agneau"],ewe:["نعجة","Brebis"],ram:["كبش","Bélier"],feed:["علف وتبن","Aliment"],equip:["معدّات وأدوات","Matériel"]};
 var soukFilter="all",regFilter="all",adPhotoData="";
 function regName(i){return (lang==="fr"?REGIONS[i][1]:REGIONS[i][0]);}
 function svgPh(c1,c2){
@@ -3809,7 +3821,7 @@ document.getElementById("adPub").addEventListener("click",function(){
   }
   db.ads.unshift({id:"ad"+Date.now(),mine:1,kind:document.getElementById("adKind").value,cat:cat,
     breed:document.getElementById("adBreed").value.trim(),w:parseFloat(document.getElementById("adW").value)||0,
-    age:document.getElementById("adAge").value.trim(),price:price,reg:+document.getElementById("adReg").value||0,
+    age:document.getElementById("adAge").value.trim(),teeth:document.getElementById("adTeeth").value,price:price,reg:+document.getElementById("adReg").value||0,
     name:name,phone:phone,note:document.getElementById("adNote").value.trim(),
     img:adPhotoData,vid:(document.getElementById("adVidUrl").value||"").trim(),d:today.toISOString().slice(0,10),
     fee:feeFor(document.getElementById("adKind").value,cat),paid:0});
@@ -3820,7 +3832,7 @@ document.getElementById("adPub").addEventListener("click",function(){
   }
   adPhotoData="";document.getElementById("adVidUrl").value="";document.getElementById("adPrev").hidden=true;
   document.getElementById("adPhotoLbl").textContent=t("صورة الحيوان — إجبارية","Photo de l'animal — obligatoire");
-  ["adBreed","adW","adAge","adPrice","adNote"].forEach(function(i){document.getElementById(i).value="";});
+  ["adBreed","adW","adAge","adPrice","adNote"].forEach(function(i){document.getElementById(i).value="";});document.getElementById("adTeeth").value="";
   document.getElementById("adForm").open=false;
   soukFilter="mine";syncChips("soukFilters",soukFilter);renderSouk();
   document.getElementById("adList").scrollIntoView({behavior:"smooth",block:"start"});
@@ -3900,6 +3912,7 @@ function renderSouk(){
     var bits=[L(ADCAT[x.cat]),regName(x.reg)];
     if(x.w)bits.push(x.w+" kg");
     var ag=(lang==="fr"&&x.ageFr)?x.ageFr:x.age; if(ag)bits.push(ag);
+    if(x.teeth&&teethName(x.teeth))bits.push(teethName(x.teeth));
     bits.push(fmt(new Date(x.d+"T00:00:00")));
     c.querySelector(".meta").textContent=bits.join(" · ");
     c.querySelector(".txt").textContent=(lang==="fr"&&x.noteFr)?x.noteFr:(x.note||"");
