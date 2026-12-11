@@ -367,8 +367,6 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
 
  <div class="sec-h"><h2 data-fr="Accès rapide">دخول سريع</h2></div>
  <div class="quick">
-  <button type="button" data-go="hub" class="wide"><b data-fr="Tout sur mon élevage">كل شي على غنمي</b><small data-fr="Troupeau, engraissement, reproduction, races, vente">القطيع، التسمين، التكاثر، السلالات، البيع</small></button>
-  <button type="button" data-go="souk" class="wide"><b data-fr="Souk virtuel — acheter et vendre">السوق الافتراضي — بيع وشراء</b><small data-fr="Annonces avec photos et numéros">إعلانات بالصور والأرقام</small></button>
   <button type="button" data-go="vet" class="wide"><b data-fr="Santé du troupeau — vérifier un symptôme">استشارة الصحة — غنمتك مريضة؟</b><small data-fr="Signes, urgences, et demander un vétérinaire">الأعراض، الحالات المستعجلة، وسؤال بيطري</small></button>
   <button type="button" data-go="eid" class="wide"><b data-fr="Pack Aïd — réserver sans aller au souk">باقة العيد — احجز دون سوق</b><small data-fr="Photo, acompte, livraison à domicile">بالصورة، عربون، وتوصيل للمنزل</small></button>
   <button type="button" data-go="px"><b data-fr="Prix du marché">أسعار السوق</b><small data-fr="Le DT/kg réel près de chez vous">الدينار للكيلو في جهتك</small></button>
@@ -7211,22 +7209,42 @@ function tuneQuick(){
 }
 function renderHome(){
   tuneQuick();
-  var soon=db.events.filter(function(e){var n=days(today,new Date(e.d+"T00:00:00"));return n>=0&&n<=30;});
+  var dn=function(e){return days(today,new Date(e.d+"T00:00:00"));};
+  /* فات وقتها: حتّى 120 يوم للخلف — كانت مخفيّة تمامًا قبل */
+  var late=db.events.filter(function(e){var n=dn(e);return n<0&&n>-120&&!e.done;});
+  var soon=db.events.filter(function(e){var n=dn(e);return n>=0&&n<=30;});
   var live=db.animals.filter(function(a){return !a.out;});
   document.getElementById("k1").textContent=live.length;
   document.getElementById("k2").textContent=live.filter(function(a){return a.st==="gest";}).length;
   document.getElementById("k3").textContent=live.filter(function(a){return a.st==="fat";}).length;
   document.getElementById("k4").textContent=soon.length;
   var box=document.getElementById("alerts");box.innerHTML="";
-  if(!soon.length){var e=document.createElement("div");e.className="empty";
-    e.textContent=t("لا توجد مواعيد خلال 30 يوم القادمة.","Aucune échéance dans les 30 prochains jours.");box.appendChild(e);return;}
-  soon.sort(function(a,b){return a.d<b.d?-1:1;}).slice(0,5).forEach(function(ev){
-    var n=days(today,new Date(ev.d+"T00:00:00"));
-    var div=document.createElement("div");div.className="alert "+(n<=3?"crit":n<=10?"warn":"");
+
+  function row(ev,isLate){
+    var n=dn(ev);
+    var div=document.createElement("div");
+    div.className="alert "+(isLate?"crit":(n<=3?"crit":n<=10?"warn":""));
     div.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b></b><p></p></div>';
-    div.querySelector("b").textContent=EV[ev.k][lang==="fr"?1:0]+(ev.tag?" — "+ev.tag:"");
-    div.querySelector("p").textContent=fmt(new Date(ev.d+"T00:00:00"))+" · "+(n===0?t("اليوم","aujourd'hui"):t("بعد "+n+" يوم","dans "+n+" j"));
-    box.appendChild(div);
+    div.querySelector("b").textContent=(isLate?t("فات وقتها: ","En retard : "):"")
+      +EV[ev.k][lang==="fr"?1:0]+(ev.tag?" — "+ev.tag:"");
+    div.querySelector("p").textContent=fmt(new Date(ev.d+"T00:00:00"))+" · "
+      +(isLate?t("متأخّرة بـ"+(-n)+" يوم","en retard de "+(-n)+" j")
+              :(n===0?t("اليوم","aujourd'hui"):t("بعد "+n+" يوم","dans "+n+" j")));
+    return div;
+  }
+
+  if(late.length){
+    late.sort(function(a,b){return a.d<b.d?-1:1;}).slice(0,4).forEach(function(ev){box.appendChild(row(ev,true));});
+  }
+  if(!late.length&&!soon.length){
+    var e=document.createElement("div");e.className="empty";
+    e.textContent=live.length
+      ? t("كل شي مضبوط — ما فماش موعد فات ولا موعد خلال 30 يوم.","Tout est à jour — rien en retard ni dans les 30 jours.")
+      : t("زيد أوّل نعجة باش يبدا التطبيق ينبّهك بالمواعيد.","Ajoutez votre première brebis pour recevoir les rappels.");
+    box.appendChild(e);return;
+  }
+  soon.sort(function(a,b){return a.d<b.d?-1:1;}).slice(0,late.length?3:5).forEach(function(ev){
+    box.appendChild(row(ev,false));
   });
 }
 
