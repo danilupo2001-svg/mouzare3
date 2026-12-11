@@ -24,48 +24,33 @@ jobs:
       - name: استخراج مفتاح التوقيع
         env:
           KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -z "$KS_B64" ]; then
-            echo "::error::أضف الأسرار الأربعة في Settings → Secrets and variables → Actions"
-            exit 1
-          fi
-          LEN=${#KS_B64}
-          echo "طول القيمة الملصوقة: $LEN حرفًا (المنتظر ≈ 3595)"
-          if [ "$LEN" -lt 3000 ]; then
-            echo "::error::KEYSTORE_BASE64 فيه $LEN حرفًا فقط. يبدو أنّك لصقت القيمة الغلط (كلمة السرّ؟) أو نسخة ناقصة. أعد لصق كلّ محتوى keystore-base64.txt."
-            exit 1
-          fi
-          # فكّ الترميز متسامحًا: يتجاهل أي حرف غريب جاء من النسخ
-          python3 -c 'import base64,os; d=base64.b64decode(os.environ["KS_B64"],validate=False); open(os.environ["RUNNER_TEMP"]+"/upload.jks","wb").write(d); print("فُكّ الترميز:",len(d),"بايت")'
-          SZ=$(stat -c%s "$RUNNER_TEMP/upload.jks")
-          if [ "$SZ" -lt 1000 ]; then
-            echo "::error::المفتاح ناقص ($SZ بايت) — أعد لصق KEYSTORE_BASE64 كاملًا"
-            exit 1
-          fi
-
-      - name: إيجاد كلمة السرّ الصحيحة
-        env:
           KS_PW: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           KS="$RUNNER_TEMP/upload.jks"
-          A=$(printf '%s' "$KS_PW")
-          B=$(printf '%s' "$KS_PW" | tr -d '[:space:]')
-          C=$(printf '%s' "$KS_PW" | tr -cd 'A-Za-z0-9+/=')
-          echo "الطول الأصلي: ${#A} — بعد تنظيف الفراغات: ${#B} — بعد ترك الحروف فقط: ${#C}"
-          OK=""
-          for CAND in "$A" "$B" "$C" "${C:0:20}" "${C: -20}" "${B:0:20}" "${B: -20}"; do
-            [ -z "$CAND" ] && continue
-            if keytool -list -keystore "$KS" -storepass "$CAND" >/dev/null 2>&1; then
-              OK="$CAND"; break
-            fi
-          done
-          if [ -z "$OK" ]; then
-            echo "::error::لم تنجح أي صيغة. افتح keystore-password.txt وانسخ الـ20 حرفًا بالنسخ (Ctrl+A ثم Ctrl+C) لا بالكتابة."
+
+          if [ -z "$KS_B64" ] || [ -z "$KS_PW" ]; then
+            echo "::error::ينقص سرّ. أضف KEYSTORE_BASE64 و KEYSTORE_PASSWORD في Settings → Secrets and variables → Actions"
             exit 1
           fi
-          echo "::add-mask::$OK"
-          echo "✅ وجدناها (طولها ${#OK})"
-          echo "KS_PW_CLEAN=$OK" >> "$GITHUB_ENV"
+
+          echo "طول KEYSTORE_BASE64: ${#KS_B64} (المنتظر ≈ 2972)"
+          if [ "${#KS_B64}" -lt 2000 ]; then
+            echo "::error::KEYSTORE_BASE64 قصير جدًّا (${#KS_B64} حرفًا). الصق كلّ محتوى MAZARE3-KEY.txt — يبدأ بـ /u3+7QAAAAI"
+            exit 1
+          fi
+
+          python3 -c 'import base64,os; d=base64.b64decode(os.environ["KS_B64"],validate=False); open(os.environ["RUNNER_TEMP"]+"/upload.jks","wb").write(d); print("حجم المفتاح:",len(d),"بايت")'
+
+          PW=$(printf '%s' "$KS_PW" | tr -d '[:space:]')
+          echo "::add-mask::$PW"
+          echo "طول كلمة السرّ بعد التنظيف: ${#PW} (المنتظر 23)"
+
+          if ! keytool -list -keystore "$KS" -storepass "$PW" >/dev/null 2>&1; then
+            echo "::error::كلمة السرّ غير صحيحة. هي 23 حرفًا، كلّها حروف صغيرة بلا أرقام ولا رموز — موجودة في MAZARE3-PASSWORD.txt"
+            exit 1
+          fi
+          echo "✅ المفتاح وكلمة السرّ صحيحان"
+          echo "KS_PW_CLEAN=$PW" >> "$GITHUB_ENV"
 
       - name: بناء AAB
         env:
