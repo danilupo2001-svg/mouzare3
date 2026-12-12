@@ -2601,6 +2601,8 @@ function navUndo(){
   var e=NAV.pop();
   if(!e)return false;
   if(e.k==="gal"){GAL.open=false;galClose(true);}
+  else if(e.k==="sheet"){if(typeof closeSheet==="function")closeSheet(true);}
+  else if(e.k==="drawer"){if(typeof openDrawer==="function")openDrawer(false,true);}
   else if(e.k==="role"){
     db.role=e.r;save();applyRole();renderToday();
     if(typeof alertNote==="function"&&!e.r)
@@ -3785,7 +3787,14 @@ document.getElementById("sRun").addEventListener("click",function(){
 
 /* ---------- drawer ---------- */
 var drawer=document.getElementById("drawer"),scrim=document.getElementById("scrim");
-function openDrawer(v){drawer.classList.toggle("on",v);scrim.classList.toggle("on",v);}
+function openDrawer(v,fromNav){
+  var was=drawer.classList.contains("on");
+  drawer.classList.toggle("on",v);scrim.classList.toggle("on",v);
+  if(v&&!was)navPush({k:"drawer"});
+  else if(!v&&was&&!fromNav&&NAV.length&&NAV[NAV.length-1].k==="drawer"){
+    try{history.back();}catch(e){NAV.pop();updBack();}
+  }
+}
 (function(){
   var bl=document.getElementById("bellBtn");
   if(bl)bl.addEventListener("click",function(){go("today");window.scrollTo({top:0,behavior:"smooth"});});
@@ -6778,8 +6787,14 @@ function treeNode(parentEl,tg,role,depth){
 /* ---------- animal sheet ---------- */
 var sheet=document.getElementById("sheet");
 function byId(id){for(var i=0;i<db.animals.length;i++)if(db.animals[i].id===id)return db.animals[i];return null;}
-function closeSheet(){sheet.classList.remove("on");openId=null;document.getElementById("shPrintBox").innerHTML="";}
-document.getElementById("shClose").addEventListener("click",closeSheet);
+function closeSheet(fromNav){
+  var was=sheet.classList.contains("on");
+  sheet.classList.remove("on");openId=null;document.getElementById("shPrintBox").innerHTML="";
+  if(was&&!fromNav&&NAV.length&&NAV[NAV.length-1].k==="sheet"){
+    try{history.back();}catch(e){NAV.pop();updBack();}
+  }
+}
+document.getElementById("shClose").addEventListener("click",function(){closeSheet();});
 sheet.addEventListener("click",function(e){if(e.target===sheet)closeSheet();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&openId)closeSheet();});
 document.getElementById("evType").addEventListener("change",syncEvFields);
@@ -6796,7 +6811,9 @@ function syncEvFields(){
 }
 function openSheet(id){
   var a=byId(id);if(!a)return;
+  var was=sheet.classList.contains("on");
   openId=id;sheet.classList.add("on");
+  if(!was)navPush({k:"sheet"});
   document.getElementById("shPrintBox").innerHTML="";
   document.getElementById("shAv").textContent=a.sex==="ram"?"♂":a.sex==="lamb"?"🐑":"♀";
   document.getElementById("shTag").textContent=a.tag;
