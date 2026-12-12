@@ -2587,31 +2587,44 @@ document.getElementById("langBtn").addEventListener("click",function(){setLang(l
 
 /* ---------- tabs ---------- */
 var tabs=document.getElementById("tabs");
-var VSTACK=[];            /* المشاهد اللي عدّينا عليها */
+/* مسار رجوع موحّد: المشاهد وتبديل الدور وفتح الصور — كلّهم في نفس المكدّس،
+   بنفس ترتيب مدخلات تاريخ المتصفّح، فالرجوع يلغي آخر حاجة عملتها مهما كانت. */
+var NAV=[];
 var CURV="today";
+function navPush(entry){
+  NAV.push(entry);
+  if(NAV.length>40)NAV.shift();
+  try{history.pushState({n:NAV.length},"","");}catch(e){}
+  updBack();
+}
+function navUndo(){
+  var e=NAV.pop();
+  if(!e)return false;
+  if(e.k==="gal"){GAL.open=false;galClose(true);}
+  else if(e.k==="role"){
+    db.role=e.r;save();applyRole();renderToday();
+    if(typeof alertNote==="function"&&!e.r)
+      alertNote(t("رجعناك لاختيار الدور.","Retour au choix du rôle."));
+  }
+  else if(e.k==="view"){go(e.v,true);}
+  updBack();
+  return true;
+}
 function updBack(){
   var b=document.getElementById("backBtn");
   if(!b)return;
-  /* نرسم السهم ونربط الضغط أوّل مرّة — الزرّ موجود في آخر الصفحة */
   if(!b.firstChild){
     b.innerHTML=svgIconSafe();
-    b.addEventListener("click",function(){goBack();});
+    b.addEventListener("click",function(){
+      if(NAV.length){try{history.back();}catch(e){navUndo();}}
+    });
   }
-  b.hidden=!VSTACK.length;
+  b.hidden=!NAV.length;
 }
-function goBack(){
-  if(!VSTACK.length)return false;
-  var prev=VSTACK.pop();
-  go(prev,true);
-  return true;
-}
+function goBack(){ if(!NAV.length)return false; try{history.back();}catch(e){navUndo();} return true; }
 function go(v,isBack){
   stopSpeak();
-  if(!isBack&&v!==CURV){
-    VSTACK.push(CURV);
-    if(VSTACK.length>25)VSTACK.shift();
-    try{history.pushState({v:v},"","");}catch(e){}
-  }
+  if(!isBack&&v!==CURV)navPush({k:"view",v:CURV});
   CURV=v;updBack();
   setTimeout(renderBnav,0);
   var bs=tabs.querySelectorAll(".tab");
@@ -2625,11 +2638,7 @@ function go(v,isBack){
 }
 (function(){
   /* زرّ الرجوع المادّي في أندرويد: يرجّع مشهدًا واحدًا بدل ما يسكّر التطبيق */
-  window.addEventListener("popstate",function(ev){
-    /* الصور محلولة؟ نسكّروها ونوقفو هنا — ما نرجعوش صفحة */
-    if(GAL.open){GAL.open=false;galClose(true);return;}
-    if(VSTACK.length){var prev=VSTACK.pop();go(prev,true);}
-  });
+  window.addEventListener("popstate",function(ev){navUndo();});
 })();
 function svgIconSafe(){
   /* سهم رجوع يتّجه حسب اتجاه الصفحة */
@@ -3116,6 +3125,7 @@ function navBadge(k){
 var PREVROLE=null;
 function roleSwitch(k){
   PREVROLE=db.role;
+  if(PREVROLE!==k)navPush({k:"role",r:PREVROLE});
   db.role=k;save();applyRole();renderToday();
   if(PREVROLE&&PREVROLE!==k&&typeof alertNote==="function"){
     try{
@@ -4069,8 +4079,7 @@ function galOpen(list,i){
   document.getElementById("galBox").hidden=false;
   document.body.style.overflow="hidden";
   GAL.open=true;
-  /* مدخلة تاريخ خاصّة بالمعرض: زرّ الرجوع يسكّر الصور ولا يبدّل الصفحة */
-  try{history.pushState({gal:1},"","");}catch(e){}
+  navPush({k:"gal"});
   galShow();
 }
 function galClose(fromPop){
@@ -4078,8 +4087,9 @@ function galClose(fromPop){
   if(!d||d.hidden){GAL.open=false;return;}
   d.hidden=true;document.body.style.overflow="";
   if(fromPop){GAL.open=false;return;}
-  /* نستهلك مدخلة التاريخ — popstate هو اللي يصفّر العلم */
-  try{history.back();}catch(e){GAL.open=false;}
+  GAL.open=false;
+  /* نستهلك مدخلة المعرض من المسار */
+  if(NAV.length&&NAV[NAV.length-1].k==="gal"){try{history.back();}catch(e){NAV.pop();updBack();}}
 }
 
 function renderSouk(){
