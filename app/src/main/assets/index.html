@@ -7538,8 +7538,8 @@ render();
 #galBox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);
   display:grid;grid-template-columns:56px 1fr 56px;align-items:center;justify-items:center}
 #galBox[hidden]{display:none}
-#galImg{grid-column:2;max-width:94vw;max-height:88vh;object-fit:contain;
-  border-radius:10px;user-select:none;-webkit-user-drag:none}
+#galImg{grid-column:2;max-width:94vw;max-height:78vh;object-fit:contain;
+  border-radius:10px;user-select:none;-webkit-user-drag:none;margin:auto}
 #galBox .gx{position:absolute;top:14px;inset-inline-end:14px;width:42px;height:42px;
   border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;
   font-size:26px;line-height:1;cursor:pointer}
@@ -7548,9 +7548,9 @@ render();
 #galBox .gprev{grid-column:1}
 #galBox .gnext{grid-column:3}
 #galBox .gp[hidden]{visibility:hidden;display:block}
-#galBox .gc{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
-  color:#fff;background:rgba(255,255,255,.14);padding:5px 14px;border-radius:999px;
-  font-size:13px;font-weight:700}
+#galBox .gc{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.55);
+  padding:6px 16px;border-radius:999px;font-size:13px;font-weight:700}
 #galBox .gc[hidden]{display:none}
 @media(max-width:520px){#galBox{grid-template-columns:44px 1fr 44px}
   #galBox .gp{width:38px;height:38px;font-size:25px}}
