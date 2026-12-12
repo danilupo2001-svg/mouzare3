@@ -2565,7 +2565,13 @@ var VSTACK=[];            /* المشاهد اللي عدّينا عليها */
 var CURV="today";
 function updBack(){
   var b=document.getElementById("backBtn");
-  if(b)b.hidden=!VSTACK.length;
+  if(!b)return;
+  /* نرسم السهم ونربط الضغط أوّل مرّة — الزرّ موجود في آخر الصفحة */
+  if(!b.firstChild){
+    b.innerHTML=svgIconSafe();
+    b.addEventListener("click",function(){goBack();});
+  }
+  b.hidden=!VSTACK.length;
 }
 function goBack(){
   if(!VSTACK.length)return false;
@@ -2591,11 +2597,6 @@ function go(v,isBack){
   window.scrollTo(0,0);
 }
 (function(){
-  var bb=document.getElementById("backBtn");
-  if(bb){
-    bb.innerHTML=svgIconSafe();
-    bb.addEventListener("click",function(){goBack();});
-  }
   /* زرّ الرجوع المادّي في أندرويد: يرجّع مشهدًا واحدًا بدل ما يسكّر التطبيق */
   window.addEventListener("popstate",function(ev){
     if(VSTACK.length){var prev=VSTACK.pop();go(prev,true);}
