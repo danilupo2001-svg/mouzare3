@@ -7580,5 +7580,16 @@ render();
 #backBtn svg{transform:scaleX(-1)}
 html[dir="ltr"] #backBtn svg{transform:none}
 </style>
+<style>
+/* سطر البائع: الاسم في سطر كامل والأزرار تحتو تتلفّ بدل ما تفيض */
+.ad .seller{display:block}
+.ad .who{min-width:0;margin-bottom:10px}
+.ad .who b{font-size:14px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.ad .acts{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:0}
+.ad .acts a,.ad .acts button{flex:0 0 auto}
+/* زرّ الرجوع ما يغطّيش المحتوى */
+#backBtn{width:46px;height:46px;opacity:.93}
+main{padding-bottom:132px}
+</style>
 </body>
 </html>
