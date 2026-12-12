@@ -2599,6 +2599,8 @@ function go(v,isBack){
 (function(){
   /* زرّ الرجوع المادّي في أندرويد: يرجّع مشهدًا واحدًا بدل ما يسكّر التطبيق */
   window.addEventListener("popstate",function(ev){
+    /* الصور محلولة؟ نسكّروها ونوقفو هنا — ما نرجعوش صفحة */
+    if(GAL.open){GAL.open=false;galClose(true);return;}
     if(VSTACK.length){var prev=VSTACK.pop();go(prev,true);}
   });
 })();
@@ -3983,7 +3985,7 @@ function adImgs(x){
   if(!out.length&&x&&x.img&&String(x.img).trim())out.push(String(x.img));
   return out;
 }
-var GAL={list:[],i:0};
+var GAL={list:[],i:0,open:false};
 function galBuild(){
   if(document.getElementById("galBox"))return;
   var d=document.createElement("div");d.id="galBox";d.hidden=true;
@@ -3995,7 +3997,7 @@ function galBuild(){
    +'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>'
    +'<div class="gc" id="galCount"></div>';
   document.body.appendChild(d);
-  d.querySelector(".gx").addEventListener("click",galClose);
+  d.querySelector(".gx").addEventListener("click",function(){galClose();});
   d.querySelector(".gprev").addEventListener("click",function(e){e.stopPropagation();galStep(-1);});
   d.querySelector(".gnext").addEventListener("click",function(e){e.stopPropagation();galStep(1);});
   d.addEventListener("click",function(e){if(e.target===d)galClose();});
@@ -4032,11 +4034,18 @@ function galOpen(list,i){
   galBuild();GAL.list=list;GAL.i=i||0;
   document.getElementById("galBox").hidden=false;
   document.body.style.overflow="hidden";
+  GAL.open=true;
+  /* مدخلة تاريخ خاصّة بالمعرض: زرّ الرجوع يسكّر الصور ولا يبدّل الصفحة */
+  try{history.pushState({gal:1},"","");}catch(e){}
   galShow();
 }
-function galClose(){
-  var d=document.getElementById("galBox");if(d)d.hidden=true;
-  document.body.style.overflow="";
+function galClose(fromPop){
+  var d=document.getElementById("galBox");
+  if(!d||d.hidden){GAL.open=false;return;}
+  d.hidden=true;document.body.style.overflow="";
+  if(fromPop){GAL.open=false;return;}
+  /* نستهلك مدخلة التاريخ — popstate هو اللي يصفّر العلم */
+  try{history.back();}catch(e){GAL.open=false;}
 }
 
 function renderSouk(){
