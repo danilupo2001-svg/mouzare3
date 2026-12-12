@@ -7502,7 +7502,7 @@ function renderEidPlan(){
 
   var hint=document.getElementById("epHint");
   var fh=feedPriceHint();
-  hint.textContent=t("الأرقام تقديرية: بدّلها على قيسك. ","Estimations : ajustez-les. ")+fh;
+  hint.textContent=t("الأرقام تقديرية — بدّلها على قيسك. «يبقالك» = ثمن البيع ناقص علف هذي الفترة فقط، وما فيهاش ثمن الحيوان ولا الدواء ولا النقل. ","Estimations — ajustez-les. « Reste » = prix de vente moins l'aliment de la période, sans le coût de la bête, des soins ni du transport. ")+fh;
 
   var target=epNum("epTarget",45),price=epNum("epPrice",20),
       fcr=epNum("epFcr",5.5),feed=epNum("epFeed",.9);
@@ -7537,10 +7537,10 @@ function renderEidPlan(){
           "Poids atteint. Vendable aujourd'hui à "+Math.round(w*price)+" DT.")
       : t("يحتاج "+need.toFixed(1)+" كغ زيادة = "+Math.round(g)+" غ في النهار"
           +(ok?"":" ⚠ صعيبة — خفّض الوزن المستهدف ولّا بيعو قبل")
-          +" · علف ~"+Math.round(kgFeed)+" كغ ("+Math.round(cost)+" د) · البيع ~"+Math.round(rev)+" د · الربح ~"+Math.round(prof)+" د",
+          +" · علف ~"+Math.round(kgFeed)+" كغ ("+Math.round(cost)+" د) · البيع ~"+Math.round(rev)+" د · يبقالك ~"+Math.round(prof)+" د بعد العلف",
           need.toFixed(1)+" kg à gagner = "+Math.round(g)+" g/jour"
           +(ok?"":" ⚠ difficile")
-          +" · aliment ~"+Math.round(kgFeed)+" kg ("+Math.round(cost)+" DT) · vente ~"+Math.round(rev)+" DT · marge ~"+Math.round(prof)+" DT");
+          +" · aliment ~"+Math.round(kgFeed)+" kg ("+Math.round(cost)+" DT) · vente ~"+Math.round(rev)+" DT · reste ~"+Math.round(prof)+" DT après aliment");
     box.appendChild(c);
   });
 
@@ -7549,7 +7549,7 @@ function renderEidPlan(){
     +'<div class="kpi"><div class="v">'+cand.length+'</div><div class="l">'+t("راس للعيد","têtes")+'</div></div>'
     +'<div class="kpi"><div class="v">'+Math.round(tRev)+'</div><div class="l">'+t("مدخول متوقّع (د)","recette (DT)")+'</div></div>'
     +'<div class="kpi"><div class="v">'+Math.round(tCost)+'</div><div class="l">'+t("علف (د)","aliment (DT)")+'</div></div>'
-    +'<div class="kpi"><div class="v">'+Math.round(tRev-tCost)+'</div><div class="l">'+t("ربح متوقّع (د)","marge (DT)")+'</div></div>'
+    +'<div class="kpi"><div class="v">'+Math.round(tRev-tCost)+'</div><div class="l">'+t("يبقى بعد العلف (د)","reste après aliment (DT)")+'</div></div>'
     +'</div>'
     +'<p class="note">'+t(tOk+" من "+cand.length+" يوصلو الوزن المستهدف بزيادة معقولة (أقلّ من 250 غ في النهار).",
         tOk+" sur "+cand.length+" atteignent le poids avec un gain réaliste (moins de 250 g/jour).")+'</p>';
