@@ -3790,7 +3790,13 @@ function svgPh(c1,c2){
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
 }
 function seedSouk(){
-  if(db.seeded)return;db.seeded=1;
+  /* ما عادش نزيدو إعلانات أمثلة — السوق فيه إعلانات حقيقية.
+     ونمسحو القديمة من الأجهزة اللي عندها. */
+  var had=db.ads.length;
+  db.ads=db.ads.filter(function(x){return !x.demo;});
+  if(db.ads.length!==had)save();
+  db.seeded=1;
+  if(true)return;
   db.ads=[
    {id:"d1",demo:1,kind:"sell",cat:"lamb",breed:"البربرية",breedFr:"Barbarine",w:38,age:"7 أشهر",ageFr:"7 mois",
     price:780,reg:11,name:"بائع (مثال)",nameFr:"Vendeur (exemple)",phone:"20 000 000",
