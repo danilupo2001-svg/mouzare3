@@ -3152,7 +3152,14 @@ function applyRole(){
     bt.setAttribute("data-fr",role()==="butcher"?"Mon espace":"Espace boucher");
     if(lang==="ar")bt.textContent=db.darja&&role()==="butcher"?"حسابي":bt.getAttribute("data-ar");
     else bt.textContent=bt.getAttribute("data-fr");
-    if(role()==="butcher"){var tabs2=document.getElementById("tabs");tabs2.insertBefore(bt,tabs2.children[1]);}
+  }
+  /* نرتّب التبويبات حسب ترتيب الدور: اليوم ثم السوق ثم الباقي ثم الدورات */
+  var tabsEl=document.getElementById("tabs");
+  if(tabsEl){
+    allow.forEach(function(v){
+      var el=tabsEl.querySelector('.tab[data-view="'+v+'"]');
+      if(el)tabsEl.appendChild(el);
+    });
   }
   updateEidAccess();
   var sw=document.getElementById("roleSwitch");
