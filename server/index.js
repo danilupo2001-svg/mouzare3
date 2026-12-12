@@ -68,6 +68,8 @@ async function initDb() {
     CREATE INDEX IF NOT EXISTS devices_last ON devices(last DESC);
     CREATE INDEX IF NOT EXISTS devices_first ON devices(first DESC);
   `);
+  /* صور متعدّدة لكل إعلان — تُخزَّن كمصفوفة JSON من المسارات */
+  await q("ALTER TABLE ads ADD COLUMN IF NOT EXISTS imgs TEXT");
   console.log("قاعدة البيانات جاهزة");
 }
 
@@ -173,25 +175,32 @@ app.post("/api/ads", wrap(async (req, res) => {
   if (!S(b.phone)) return res.status(400).json({ error: "الهاتف إجباري" });
   const id = S(b.id, 64) || "ad" + Date.now() + crypto.randomBytes(3).toString("hex");
 
-  let img;
-  try { img = await storeImage(b.img, d); }
-  catch (e) { return res.status(413).json({ error: e.message }); }
+  let img, imgsArr = [];
+  try {
+    const raw = Array.isArray(b.imgs) ? b.imgs.slice(0, 8) : (b.img ? [b.img] : []);
+    for (const one of raw) {
+      const p = await storeImage(one, d);
+      if (p) imgsArr.push(p);
+    }
+    img = imgsArr[0] || (await storeImage(b.img, d));
+  } catch (e) { return res.status(413).json({ error: e.message }); }
+  const imgsJson = imgsArr.length ? JSON.stringify(imgsArr) : null;
 
   const old = await q("SELECT img FROM ads WHERE id = $1 AND device = $2", [id, d]);
   if (old.rows.length && old.rows[0].img && old.rows[0].img !== img) await dropImage(old.rows[0].img);
 
   await q(`INSERT INTO ads
-      (id,device,kind,cat,breed,w,age,price,reg,name,phone,note,img,vid,d,sold,hidden,created)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,0,$17)
+      (id,device,kind,cat,breed,w,age,price,reg,name,phone,note,img,imgs,vid,d,sold,hidden,created)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$18,$14,$15,$16,0,$17)
     ON CONFLICT (id) DO UPDATE SET
       kind=EXCLUDED.kind, cat=EXCLUDED.cat, breed=EXCLUDED.breed, w=EXCLUDED.w,
       age=EXCLUDED.age, price=EXCLUDED.price, reg=EXCLUDED.reg, name=EXCLUDED.name,
-      phone=EXCLUDED.phone, note=EXCLUDED.note, img=EXCLUDED.img, vid=EXCLUDED.vid,
+      phone=EXCLUDED.phone, note=EXCLUDED.note, img=EXCLUDED.img, imgs=EXCLUDED.imgs, vid=EXCLUDED.vid,
       d=EXCLUDED.d, sold=EXCLUDED.sold
     WHERE ads.device = EXCLUDED.device`,
     [id, d, S(b.kind, 10), S(b.cat, 10), S(b.breed, 80), N(b.w), S(b.age, 40), N(b.price),
      parseInt(b.reg) || 0, S(b.name, 80), S(b.phone, 30), S(b.note, 500), img,
-     S(b.vid, 300), S(b.d, 12), b.sold ? 1 : 0, Date.now()]);
+     S(b.vid, 300), S(b.d, 12), b.sold ? 1 : 0, Date.now(), imgsJson]);
   res.json({ ok: true, id });
 }));
 
@@ -293,8 +302,11 @@ app.post("/api/services", wrap(async (req, res) => {
 /* ---- حقّ الحذف: يمسح كل ما نشره هذا الجهاز ---- */
 app.delete("/api/device", wrap(async (req, res) => {
   const d = need(req, res); if (!d) return;
-  const imgs = await q("SELECT img FROM ads WHERE device = $1", [d]);
-  for (const row of imgs.rows) await dropImage(row.img);
+  const imgs = await q("SELECT img, imgs FROM ads WHERE device = $1", [d]);
+  for (const row of imgs.rows) {
+    await dropImage(row.img);
+    try { (JSON.parse(row.imgs || "[]") || []).forEach(function(p){ dropImage(p); }); } catch (e) {}
+  }
   const a = (await q("DELETE FROM ads WHERE device = $1", [d])).rowCount;
   const p = (await q("DELETE FROM prices WHERE device = $1", [d])).rowCount;
   const s = (await q("DELETE FROM services WHERE device = $1", [d])).rowCount;
