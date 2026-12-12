@@ -188,7 +188,8 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
    <button class="tab" role="tab" data-view="grow" aria-selected="false" data-fr="Progresser">التطوير</button>
    <button class="tab" role="tab" data-view="sel" aria-selected="false" data-fr="Sélection">الانتخاب</button>
    <button class="tab" role="tab" data-view="ped" aria-selected="false" data-fr="Généalogie">النسب</button>
-   <button class="tab" role="tab" data-view="loss" aria-selected="false" data-fr="Pertes d'agneaux">نفوق الخرفان</button>
+   <button class="tab" role="tab" data-view="eidplan" aria-selected="false" data-fr="Plan Aïd">خطّة العيد</button>
+  <button class="tab" role="tab" data-view="loss" aria-selected="false" data-fr="Pertes d'agneaux">نفوق الخرفان</button>
    <button class="tab" role="tab" data-view="px" aria-selected="false" data-fr="Prix du marché">أسعار السوق</button>
    <button class="tab" role="tab" data-view="mkt" aria-selected="false" data-fr="Quand vendre">متى تبيع</button>
    <button class="tab" role="tab" data-view="feed" aria-selected="false" data-fr="Aliment">العلف</button>
@@ -1086,6 +1087,31 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
 .myres b{display:block;font-size:14px}
 .myres small{color:var(--ink2);font-size:12px}
 </style>
+<section id="v-eidplan" role="tabpanel">
+ <div class="sec-h"><h2 data-fr="Plan Aïd — pour l'éleveur">خطّة العيد</h2><span data-fr="Combien pèsera-t-elle, et combien rapportera-t-elle">قدّاش باش توزن وقدّاش تجيب</span></div>
+
+ <div class="eidhero">
+  <div class="cd" id="epDays">—</div>
+  <div class="dt" id="epDate"></div>
+  <p data-fr="Entrez le poids d'aujourd'hui : l'application calcule le gain quotidien nécessaire, l'aliment requis et le bénéfice attendu pour chaque bête.">اكتب وزن اليوم، والتطبيق يحسبلك الزيادة اللازمة في النهار، العلف المطلوب، والربح المنتظر لكلّ راس.</p>
+ </div>
+
+ <div class="sec-h"><h2 data-fr="Vos chiffres">أرقامك</h2></div>
+ <div class="form">
+  <div class="f"><label data-fr="Poids visé (kg)">الوزن المستهدف (كغ)</label><input id="epTarget" type="number" step="1" value="45"></div>
+  <div class="f"><label data-fr="Prix de vente (DT/kg vif)">ثمن البيع (د/كغ حيّ)</label><input id="epPrice" type="number" step="0.5" value="20"></div>
+  <div class="f"><label data-fr="Aliment par kg gagné">علف لكلّ كغ زيادة</label><input id="epFcr" type="number" step="0.5" value="5.5"></div>
+  <div class="f"><label data-fr="Prix de l'aliment (DT/kg)">ثمن العلف (د/كغ)</label><input id="epFeed" type="number" step="0.05" value="0.9"></div>
+ </div>
+ <p class="note" id="epHint"></p>
+
+ <div class="sec-h"><h2 data-fr="Bête par bête">راس براس</h2></div>
+ <div id="epList"></div>
+
+ <div class="sec-h"><h2 data-fr="Total du troupeau">المجموع</h2></div>
+ <div id="epTot"></div>
+</section>
+
 <section id="v-eid" role="tabpanel">
  <div class="sec-h"><h2 data-fr="Pack Aïd — commander sans aller au souk">باقة العيد — أضحيتك دون سوق</h2></div>
  <div class="eidhero">
@@ -2593,6 +2619,7 @@ function go(v,isBack){
   var ss=document.querySelectorAll("main > section");
   for(var j=0;j<ss.length;j++)ss[j].classList.toggle("on",ss[j].id==="v-"+v);
   if(v==="px"&&typeof renderPx==="function")renderPx();
+  if(v==="eidplan"&&typeof renderEidPlan==="function")renderEidPlan();
   if(v==="loss"&&typeof renderLoss==="function")renderLoss();
   window.scrollTo(0,0);
 }
@@ -3131,7 +3158,7 @@ var ROLES=[
   sAr:"نحبّ نشري خروف أو أضحية بلا ما نمشي للسوق",sFr:"Je veux acheter une bête sans aller au souk"}
 ];
 var ROLETABS={
- farmer:["today","souk","home","train"],
+ farmer:["today","souk","eidplan","home","train"],
  butcher:["today","souk","bacct","train"],
  buyer:["today","souk","serv","train"]
 };
@@ -7437,6 +7464,102 @@ function tuneQuick(){
     if(b)b.hidden=!show[k];
   });
 }
+/* ---------- خطّة العيد للفلّاح ---------- */
+var EID_DATE="2027-05-16";   /* عيد الأضحى في تونس — تقديري حتى إعلان ديوان الإفتاء */
+function eidDays(){return Math.max(0,days(today,new Date(EID_DATE+"T00:00:00")));}
+function idxPrice(){
+  /* متوسّط د/كغ من المؤشّر إن وُجد */
+  try{
+    var all=db.prices.concat(adPrices());
+    if(!all.length)return 0;
+    var last=all.slice(-12);
+    return Math.round(last.reduce(function(a,b){return a+(+b.p||0);},0)/last.length*10)/10;
+  }catch(e){return 0;}
+}
+function feedPriceHint(){
+  /* أرخص وأغلى علف معروض في السوق، بالدينار للكغ */
+  var ps=[];
+  (db.ads||[]).forEach(function(x){
+    if(x.cat==="feed"&&x.kind!=="want"&&+x.price>0)ps.push(+x.price/1000);
+  });
+  if(!ps.length)return "";
+  var lo=Math.min.apply(null,ps),hi=Math.max.apply(null,ps);
+  return t("العلف في السوق اليوم: من "+lo.toFixed(2)+" إلى "+hi.toFixed(2)+" د للكغ.",
+           "Aliment au souk : de "+lo.toFixed(2)+" à "+hi.toFixed(2)+" DT/kg.");
+}
+function epNum(id,dflt){var v=parseFloat((document.getElementById(id)||{}).value);return isFinite(v)&&v>0?v:dflt;}
+function renderEidPlan(){
+  var box=document.getElementById("epList");if(!box)return;
+  var n=eidDays();
+  document.getElementById("epDays").textContent=n;
+  document.getElementById("epDate").textContent=
+    t("يوم قبل العيد · "+fmt(new Date(EID_DATE+"T00:00:00")),
+      "jours avant l'Aïd · "+fmt(new Date(EID_DATE+"T00:00:00")));
+
+  /* نعمّر ثمن البيع من المؤشّر أوّل مرّة */
+  var pe=document.getElementById("epPrice");
+  if(pe&&!pe.dataset.touched){var ip=idxPrice();if(ip>0)pe.value=ip;}
+
+  var hint=document.getElementById("epHint");
+  var fh=feedPriceHint();
+  hint.textContent=t("الأرقام تقديرية: بدّلها على قيسك. ","Estimations : ajustez-les. ")+fh;
+
+  var target=epNum("epTarget",45),price=epNum("epPrice",20),
+      fcr=epNum("epFcr",5.5),feed=epNum("epFeed",.9);
+
+  var live=db.animals.filter(function(a){return !a.out;});
+  /* اللي ينفعو للعيد: الذكور الصغار والتسمين */
+  var cand=live.filter(function(a){return a.st==="fat"||a.sex==="lamb"||a.sex==="young";});
+  box.innerHTML="";
+  if(!cand.length){
+    var e=document.createElement("div");e.className="empty";
+    e.textContent=t("ما فماش حيوان في التسمين. زيد خرفانك في «غنمي» وحدّد حالتهم «تسمين» باش تظهر الخطّة.",
+      "Aucune bête à l'engrais. Ajoutez vos agneaux dans « Mon troupeau » et mettez-les en « engraissement ».");
+    box.appendChild(e);
+    document.getElementById("epTot").innerHTML="";return;
+  }
+
+  var tRev=0,tCost=0,tOk=0;
+  cand.forEach(function(a){
+    var w=+a.w||DEFW[a.sex]||30;
+    var need=Math.max(0,target-w);
+    var g=n>0?need/n*1000:0;              /* غرام في النهار */
+    var kgFeed=need*fcr, cost=kgFeed*feed;
+    var rev=target*price, prof=rev-cost;
+    tRev+=rev;tCost+=cost;
+    var ok=g<=250;                         /* زيادة واقعية لخروف تسمين */
+    if(ok)tOk++;
+    var c=document.createElement("div");c.className="alert "+(ok?"":"warn");
+    c.innerHTML='<div style="flex:1"><b></b><p></p></div>';
+    c.querySelector("b").textContent=(a.tag||"—")+" · "+w+" "+t("كغ اليوم","kg aujourd'hui");
+    c.querySelector("p").textContent= need<=0
+      ? t("وصل الوزن المستهدف. تنجّم تبيعو اليوم بـ"+Math.round(w*price)+" د.",
+          "Poids atteint. Vendable aujourd'hui à "+Math.round(w*price)+" DT.")
+      : t("يحتاج "+need.toFixed(1)+" كغ زيادة = "+Math.round(g)+" غ في النهار"
+          +(ok?"":" ⚠ صعيبة — خفّض الوزن المستهدف ولّا بيعو قبل")
+          +" · علف ~"+Math.round(kgFeed)+" كغ ("+Math.round(cost)+" د) · البيع ~"+Math.round(rev)+" د · الربح ~"+Math.round(prof)+" د",
+          need.toFixed(1)+" kg à gagner = "+Math.round(g)+" g/jour"
+          +(ok?"":" ⚠ difficile")
+          +" · aliment ~"+Math.round(kgFeed)+" kg ("+Math.round(cost)+" DT) · vente ~"+Math.round(rev)+" DT · marge ~"+Math.round(prof)+" DT");
+    box.appendChild(c);
+  });
+
+  var tot=document.getElementById("epTot");
+  tot.innerHTML='<div class="kpis">'
+    +'<div class="kpi"><div class="v">'+cand.length+'</div><div class="l">'+t("راس للعيد","têtes")+'</div></div>'
+    +'<div class="kpi"><div class="v">'+Math.round(tRev)+'</div><div class="l">'+t("مدخول متوقّع (د)","recette (DT)")+'</div></div>'
+    +'<div class="kpi"><div class="v">'+Math.round(tCost)+'</div><div class="l">'+t("علف (د)","aliment (DT)")+'</div></div>'
+    +'<div class="kpi"><div class="v">'+Math.round(tRev-tCost)+'</div><div class="l">'+t("ربح متوقّع (د)","marge (DT)")+'</div></div>'
+    +'</div>'
+    +'<p class="note">'+t(tOk+" من "+cand.length+" يوصلو الوزن المستهدف بزيادة معقولة (أقلّ من 250 غ في النهار).",
+        tOk+" sur "+cand.length+" atteignent le poids avec un gain réaliste (moins de 250 g/jour).")+'</p>';
+}
+["epTarget","epPrice","epFcr","epFeed"].forEach(function(id){
+  document.addEventListener("input",function(e){
+    if(e.target&&e.target.id===id){e.target.dataset.touched="1";renderEidPlan();}
+  });
+});
+
 function renderHome(){
   tuneQuick();
   var dn=function(e){return days(today,new Date(e.d+"T00:00:00"));};
@@ -7487,7 +7610,7 @@ function render(){renderToday();renderQuickStart();
           setTimeout(function(){srvSync().catch(function(){});},35000);
         });},25000);
       });
-    },1200);}renderBnav();renderPlus();renderHub();renderSouk();renderBacct();renderGb();renderButch();renderEid();renderServ();renderSx();renderQA();renderVacc();renderBook();renderKpi();syncFee();renderHome();renderBreeds();renderGrow();renderHerd();renderSel();renderPed();renderMkt();renderFeed();renderFin();renderCal();renderTrain();renderHealth();}
+    },1200);}renderBnav();renderPlus();renderHub();renderSouk();renderBacct();renderGb();renderButch();renderEid();renderServ();renderSx();renderQA();renderVacc();renderBook();renderKpi();syncFee();renderHome();renderEidPlan();renderBreeds();renderGrow();renderHerd();renderSel();renderPed();renderMkt();renderFeed();renderFin();renderCal();renderTrain();renderHealth();}
 seedSouk();seedQA();seedGb();seedBu();seedEid();seedPros();applyPrefs();applyDarja();applyRole();setIcons();renderBnav();
 render();
 })();
