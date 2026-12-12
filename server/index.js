@@ -177,7 +177,7 @@ app.post("/api/ads", wrap(async (req, res) => {
 
   let img, imgsArr = [];
   try {
-    const raw = Array.isArray(b.imgs) ? b.imgs.slice(0, 8) : (b.img ? [b.img] : []);
+    const raw = Array.isArray(b.imgs) ? b.imgs.slice(0, 12) : (b.img ? [b.img] : []);
     for (const one of raw) {
       const p = await storeImage(one, d);
       if (p) imgsArr.push(p);
