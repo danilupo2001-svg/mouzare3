@@ -173,7 +173,6 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
    <div class="brand"><h1 data-fr="Mazare3">مزارع</h1><p data-fr="Pour tout éleveur, petit ou grand">لكل فلاح، صغيرًا كان أو كبيرًا</p></div>
    <button class="lang" id="langBtn" type="button" hidden>Français</button>
    <div class="hacts">
-    <button class="iconb" id="backBtn" type="button" aria-label="رجوع" hidden></button>
     <button class="iconb" id="bellBtn" type="button" aria-label="alerts"><span class="bi2"></span><i class="bdot" id="bellDot" hidden></i></button>
     <button class="iconb ava2" id="avaBtn" type="button" aria-label="profil"></button>
     <button class="burger" id="burger" type="button" aria-label="menu"><span></span><span></span><span></span></button>
@@ -2604,7 +2603,7 @@ function go(v,isBack){
 })();
 function svgIconSafe(){
   /* سهم رجوع يتّجه حسب اتجاه الصفحة */
-  return '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l-7 7 7 7"/></svg>';
+  return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5l-7 7 7 7"/></svg>';
 }
 tabs.addEventListener("click",function(e){var b=e.target.closest(".tab");if(b)go(b.dataset.view);});
 document.addEventListener("click",function(e){var q=e.target.closest("[data-go]");if(q)go(q.dataset.go);});
@@ -7515,11 +7514,6 @@ render();
   background:rgba(255,255,255,.16);margin-bottom:auto}
 </style>
 <style>
-#backBtn svg{transform:scaleX(-1)}           /* عربي: السهم لليمين */
-html[dir="ltr"] #backBtn svg{transform:none}
-#backBtn[hidden]{display:none!important}
-</style>
-<style>
 /* إعلان بلا تصويرة: أيقونة واحدة موحّدة بدل صورة مكسّرة */
 .ad .phwrap.nophoto{aspect-ratio:4/3;display:grid;place-items:center;
   background:linear-gradient(140deg,#2fa877,#157a52)}
@@ -7565,6 +7559,20 @@ html[dir="ltr"] #backBtn svg{transform:none}
   font-size:15px;line-height:1;cursor:pointer;padding:0}
 .thumbs .thc{position:absolute;bottom:0;inset-inline:0;background:rgba(0,0,0,.6);
   color:#fff;font-size:9.5px;font-style:normal;text-align:center;padding:2px 0}
+</style>
+<button id="backBtn" type="button" aria-label="رجوع" hidden></button>
+<style>
+/* زرّ الرجوع: عائم وسط الأسفل، فوق الشريط السفلي */
+#backBtn{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(74px + env(safe-area-inset-bottom));z-index:40;
+  width:52px;height:52px;border:0;border-radius:50%;cursor:pointer;
+  background:var(--green,#1f8f55);color:#fff;
+  display:grid;place-items:center;
+  box-shadow:0 8px 22px rgba(20,37,26,.3)}
+#backBtn[hidden]{display:none!important}
+#backBtn:active{transform:translateX(-50%) scale(.92)}
+#backBtn svg{transform:scaleX(-1)}
+html[dir="ltr"] #backBtn svg{transform:none}
 </style>
 </body>
 </html>
