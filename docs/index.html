@@ -3822,7 +3822,7 @@ var TEETH={haleeb:["حليب","Dents de lait"],holi:["حولي","Antenais (1 an)
 function teethName(v){return (v&&TEETH[v])?L(TEETH[v]):"";}
 var ADCAT={lamb:["خروف","Agneau"],ewe:["نعجة","Brebis"],ram:["كبش","Bélier"],feed:["علف وتبن","Aliment"],equip:["معدّات وأدوات","Matériel"]};
 var soukFilter="all",regFilter="all",adPhotoData="",adPhotos=[];
-function regName(i){return (lang==="fr"?REGIONS[i][1]:REGIONS[i][0]);}
+function regName(i){var r=REGIONS[parseInt(i)];if(!r)return t("الجهة غير محدّدة","Région non précisée");return (lang==="fr"?r[1]:r[0]);}
 function svgPh(c1,c2){
   var bumps="";
   [[132,122],[158,106],[192,100],[226,106],[250,120],[128,152],[250,156],[150,178],[190,186],[228,180]].forEach(function(b){
@@ -3878,11 +3878,13 @@ function seedSouk(){
   save();
 }
 function fillRegionSelects(){
-  [["adReg",0],["svReg",0],["gbReg",0],["buReg",0],["eSReg",0],["pxReg",0],["pxF2",0],["rReg",0],["fmReg",0],["prReg",0],["crReg",0],["regFilter",1],["eReg",1]].forEach(function(cfg){
+  [["adReg",2],["svReg",0],["gbReg",0],["buReg",0],["eSReg",0],["pxReg",0],["pxF2",0],["rReg",0],["fmReg",0],["prReg",0],["crReg",0],["regFilter",1],["eReg",1]].forEach(function(cfg){
     var sel=document.getElementById(cfg[0]),cur=sel.value;sel.innerHTML="";
-    if(cfg[1]){var o0=document.createElement("option");o0.value="all";o0.textContent=t("كل الجهات","Toutes les régions");sel.appendChild(o0);}
+    if(cfg[1]===1){var o0=document.createElement("option");o0.value="all";o0.textContent=t("كل الجهات","Toutes les régions");sel.appendChild(o0);}
+    if(cfg[1]===2){var o9=document.createElement("option");o9.value="99";o9.textContent=t("غير محدّدة","Non précisée");sel.appendChild(o9);}
     REGIONS.forEach(function(r,i){var o=document.createElement("option");o.value=i;o.textContent=lang==="fr"?r[1]:r[0];sel.appendChild(o);});
     if(cur)sel.value=cur;
+    else if(cfg[0]==="adReg"&&db.farm&&db.farm.reg)sel.value=String(db.farm.reg);
   });
   var fr=document.getElementById("adFrom"),cur=fr.value;fr.innerHTML="";
   var o=document.createElement("option");o.value="";o.textContent=t("— يدويًا —","— saisie libre —");fr.appendChild(o);
