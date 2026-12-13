@@ -726,7 +726,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
  <div class="filters" style="margin-top:8px"><select id="regFilter"></select></div>
 
  <details class="adform" id="adForm">
-  <summary><span class="ic" style="width:32px;height:32px;border-radius:11px;background:var(--surface2);display:grid;place-items:center">＋</span><span data-fr="Publier une annonce">أضف إعلانًا</span><button type="button" class="howb" id="howBtn" aria-label="فيديو: كيفاش تنشر إعلانك" title="كيفاش تنشر إعلانك"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button></summary>
+  <summary><span class="ic" style="width:32px;height:32px;border-radius:11px;background:var(--surface2);display:grid;place-items:center">＋</span><span data-fr="Publier une annonce">أضف إعلانًا</span><button type="button" class="howb" id="howBtn" aria-label="فيديو: طريقة نشر إعلانك" title="طريقة نشر إعلانك"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-fr="Comment publier">طريقة نشر إعلانك</span></button></summary>
   <div class="in">
    <div class="form" style="box-shadow:none;padding:0">
     <div class="f full"><label data-fr="Type d'annonce">نوع الإعلان</label>
@@ -7751,11 +7751,13 @@ render();
   padding:3px 9px;border-radius:999px;letter-spacing:.2px}
 /* معرض الصور */
 .adform>summary{position:relative}
-.howb{position:absolute;inset-inline-end:12px;top:50%;transform:translateY(-50%);
-  width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
-  background:var(--green,#2e7d32);color:#fff;display:grid;place-items:center;
-  box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:3}
-.howb:active{transform:translateY(-50%) scale(.93)}
+.howb{position:absolute;inset-inline-end:10px;top:50%;transform:translateY(-50%);
+  display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;
+  padding:8px 12px;border-radius:999px;background:var(--green,#2e7d32);color:#fff;
+  font:700 13px/1 inherit;white-space:nowrap;
+  box-shadow:0 2px 8px rgba(0,0,0,.22);z-index:3}
+.howb:active{transform:translateY(-50%) scale(.95)}
+@media(max-width:360px){.howb{font-size:12px;padding:7px 10px}}
 #howBox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
 #howBox[hidden]{display:none}
