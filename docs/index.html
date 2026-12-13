@@ -4121,7 +4121,12 @@ function renderSouk(){
     return x.kind==="sell"&&x.cat===soukFilter;
   });
   /* الترتيب: اللي عندو تصويرة أوّل، اللي بلا تصويرة بعدو، والأمثلة في الآخر دائمًا */
-  function hasPhoto(x){return adImgs(x).length>0;}
+  function priceTxt(x){
+  var p=parseFloat(x.price)||0;
+  if(x.kind==="want")return p?t("ميزانية ","budget ")+p+" "+t("د","DT"):t("ميزانية مفتوحة","Budget ouvert");
+  return p?p+" "+t("د","DT"):t("بالتلفون","Sur demande");
+}
+function hasPhoto(x){return adImgs(x).length>0;}
   function ord(x){return (x.demo?2:0)+(hasPhoto(x)?0:1);}
   list.sort(function(a,b){
     var d=ord(a)-ord(b); if(d)return d;
@@ -4146,7 +4151,7 @@ function renderSouk(){
         c.querySelector(".phwrap").appendChild(cnt);
       }
     }else{c.querySelector(".phwrap").classList.add("nophoto");c.querySelector(".ph").remove();}
-    c.querySelector(".tagp").textContent=(x.kind==="want"?t("ميزانية ","budget ")+x.price:x.price+" "+t("د","DT"));
+    c.querySelector(".tagp").textContent=priceTxt(x);
     if(x.demo){var dm=document.createElement("span");dm.className="demo";dm.textContent=t("مثال","exemple");c.querySelector(".phwrap").appendChild(dm);}
     var ttl=(x.kind==="want"?t("مطلوب: ","Recherche : "):"")+(lang==="fr"&&x.breedFr?x.breedFr:x.breed||L(ADCAT[x.cat]));
     c.querySelector("h3").textContent=ttl;
@@ -4166,7 +4171,7 @@ function renderSouk(){
     });
     if(db.wa){
       var txtw=(x.kind==="want"?t("مطلوب: ","Recherche : "):"")+(x.breed||"")+" · "+(x.w?x.w+" kg · ":"")
-        +x.price+" "+t("د","DT")+" · "+regName(x.reg)+" · "+x.phone;
+        +priceTxt(x)+" · "+regName(x.reg)+" · "+x.phone;
       c.querySelector(".acts").appendChild(
         x.mine?waBtn(t("ابعثه على واتساب","Partager sur WhatsApp"),waShare(txtw))
               :waBtn("WhatsApp",waLink(x.phone,t("السلام عليكم، بخصوص إعلانك: ","Bonjour, au sujet de votre annonce : ")+(x.breed||""))));
@@ -4817,7 +4822,7 @@ function renderEid(){
       var im1=document.createElement("img");im1.className="ph";im1.src=imgs[0];im1.alt="";gw.appendChild(im1);
     }
     c.querySelector("b").textContent=(lang==="fr"&&x.breedFr?x.breedFr:x.breed);
-    c.querySelector(".pr").textContent=x.price+" "+t("د","DT");
+    c.querySelector(".pr").textContent=priceTxt(x);
     var meat=Math.round(x.w*.48);
     c.querySelector(".meta").textContent=[x.w+" kg "+t("حيّ","vif"),"≈ "+meat+" kg "+t("لحم","de viande"),regName(x.reg),
       t("≈ "+(x.price/Math.max(1,meat)).toFixed(0)+" د/كغ لحم","≈ "+(x.price/Math.max(1,meat)).toFixed(0)+" DT/kg viande")].join(" · ");
@@ -4831,7 +4836,7 @@ function renderEid(){
     if(db.wa){
       var cta=c.querySelector(".cta");
       var w2=waBtn("WhatsApp",waLink(x.phone,t("السلام عليكم، نحبّ نستفسر على الأضحية: ","Bonjour, je m'informe sur la bête : ")
-        +(lang==="fr"&&x.breedFr?x.breedFr:x.breed)+" · "+x.w+" kg · "+x.price+" "+t("د","DT")));
+        +(lang==="fr"&&x.breedFr?x.breedFr:x.breed)+" · "+x.w+" kg · "+priceTxt(x)));
       w2.style.cssText+=";flex:1;text-align:center;padding:11px";
       cta.appendChild(w2);
     }
