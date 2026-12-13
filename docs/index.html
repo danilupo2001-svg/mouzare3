@@ -726,7 +726,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
  <div class="filters" style="margin-top:8px"><select id="regFilter"></select></div>
 
  <details class="adform" id="adForm">
-  <summary><span class="ic" style="width:32px;height:32px;border-radius:11px;background:var(--surface2);display:grid;place-items:center">＋</span><span data-fr="Publier une annonce">أضف إعلانًا</span></summary>
+  <summary><span class="ic" style="width:32px;height:32px;border-radius:11px;background:var(--surface2);display:grid;place-items:center">＋</span><span data-fr="Publier une annonce">أضف إعلانًا</span><button type="button" class="howb" id="howBtn" aria-label="فيديو: كيفاش تنشر إعلانك" title="كيفاش تنشر إعلانك"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button></summary>
   <div class="in">
    <div class="form" style="box-shadow:none;padding:0">
     <div class="f full"><label data-fr="Type d'annonce">نوع الإعلان</label>
@@ -2601,6 +2601,7 @@ function navUndo(){
   var e=NAV.pop();
   if(!e)return false;
   if(e.k==="gal"){GAL.open=false;galClose(true);}
+  else if(e.k==="how"){howClose(true);}
   else if(e.k==="sheet"){if(typeof closeSheet==="function")closeSheet(true);}
   else if(e.k==="drawer"){if(typeof openDrawer==="function")openDrawer(false,true);}
   else if(e.k==="role"){
@@ -4084,6 +4085,40 @@ function galStep(k){
   var n=GAL.list.length;if(!n)return;
   GAL.i=(GAL.i+k+n)%n;galShow();
 }
+var HOW_SRC="https://danilupo2001-svg.github.io/mouzare3/kifech-tnachar.mp4";
+function howBuild(){
+  if(document.getElementById("howBox"))return;
+  var d=document.createElement("div");d.id="howBox";d.hidden=true;
+  d.innerHTML='<button class="hx" type="button" aria-label="سكّر">&times;</button>'
+   +'<div class="ht">'+t("كيفاش تنشر غنمك — 7 خطوات","Comment publier — 7 \u00e9tapes")+'</div>'
+   +'<video id="howVid" controls playsinline preload="none"></video>';
+  document.body.appendChild(d);
+  d.querySelector(".hx").addEventListener("click",function(){howClose();});
+  d.addEventListener("click",function(e){if(e.target===d)howClose();});
+}
+function howOpen(){
+  howBuild();
+  var v=document.getElementById("howVid");
+  if(!v.getAttribute("src")){v.setAttribute("src",HOW_SRC);}
+  document.getElementById("howBox").hidden=false;
+  document.body.style.overflow="hidden";
+  navPush({k:"how"});
+  try{v.currentTime=0;v.play();}catch(e){}
+}
+function howClose(fromPop){
+  var d=document.getElementById("howBox");
+  if(!d||d.hidden)return;
+  var v=document.getElementById("howVid");
+  try{v.pause();}catch(e){}
+  d.hidden=true;document.body.style.overflow="";
+  if(fromPop)return;
+  if(NAV.length&&NAV[NAV.length-1].k==="how"){try{history.back();}catch(e){NAV.pop();updBack();}}
+}
+(function bindHow(){
+  var b=document.getElementById("howBtn");
+  if(!b){document.addEventListener("DOMContentLoaded",bindHow);return;}
+  b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();howOpen();});
+})();
 function galOpen(list,i){
   if(!list||!list.length)return;
   galBuild();GAL.list=list;GAL.i=i||0;
@@ -7715,6 +7750,20 @@ render();
   background:rgba(0,0,0,.62);color:#fff;font-size:12px;font-weight:700;
   padding:3px 9px;border-radius:999px;letter-spacing:.2px}
 /* معرض الصور */
+.adform>summary{position:relative}
+.howb{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);
+  width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;
+  background:var(--green,#2e7d32);color:#fff;display:grid;place-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:3}
+.howb:active{transform:translateY(-50%) scale(.93)}
+#howBox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
+#howBox[hidden]{display:none}
+#howBox video{max-width:94vw;max-height:72vh;border-radius:16px;background:#000}
+#howBox .ht{color:#fff;font-weight:700;font-size:17px;text-align:center}
+#howBox .hx{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;
+  width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.15);
+  color:#fff;font-size:26px;line-height:1;cursor:pointer}
 #galBox{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.95);
   display:flex;align-items:center;justify-content:center}
 #galBox[hidden]{display:none}
