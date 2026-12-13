@@ -180,7 +180,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
   </div>
   <nav class="tabs" role="tablist" id="tabs">
    <button class="tab" role="tab" data-view="today" aria-selected="true" data-fr="Aujourd'hui">اليوم</button>
-   <button class="tab" role="tab" data-view="souk" aria-selected="false" data-fr="Souk">السوق</button>
+   <button class="tab" role="tab" data-view="souk" aria-selected="false" data-fr="Souk">الرحبة</button>
    <button class="tab" role="tab" data-view="serv" aria-selected="false" data-fr="Services">دليل الخدمات</button>
    <button class="tab" role="tab" data-view="home" aria-selected="false" data-fr="Accueil">الرئيسية</button>
    <button class="tab" role="tab" data-view="vet" aria-selected="false" data-fr="Santé du troupeau">استشارة الصحة</button>
@@ -213,7 +213,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
  <ul class="dr-nav">
   <li><button type="button" data-go="hub" data-ic="sheep"><span class="ic"></span><span data-fr="Tout sur mon élevage">كل شي على غنمي</span></button></li>
   <li class="sep"></li>
-  <li><button type="button" data-go="souk" data-ic="market"><span class="ic">🛒</span><span data-fr="Souk virtuel">السوق الافتراضي</span></button></li>
+  <li><button type="button" data-go="souk" data-ic="market"><span class="ic">🛒</span><span data-fr="Souk virtuel">الرحبة</span></button></li>
   <li><button type="button" data-go="souk" data-chip="mine" data-ic="list"><span class="ic">📣</span><span data-fr="Mes annonces">إعلاناتي</span></button></li>
   <li><button type="button" data-go="souk" data-chip="want" data-ic="search"><span class="ic">🔎</span><span data-fr="Demandes d'achat">طلبات الشراء</span></button></li>
   <li><button type="button" data-go="vet"><span class="ic">🩺</span><span data-fr="Aide santé du troupeau">استشارة صحّة القطيع</span></button></li>
@@ -537,7 +537,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
 @media (prefers-color-scheme:dark){.chip[aria-pressed=true]{background:var(--green2);color:#10210f}}
 </style>
 <section id="v-herd" role="tabpanel">
- <p class="note" style="margin-bottom:0" data-fr="Le registre, les vaccins et l'aliment couvrent les ovins et les caprins : gestation de 150 jours, mêmes repères. Les bovins ne sont pas gérés ici — leur gestation est de 283 jours et leurs besoins sont tout autres ; vous pouvez en revanche les acheter et les vendre au souk.">الدفتر والتلاقيح والعلف يخدموا على <b>الغنم والمعز</b>: الحمل 150 يومًا في الاثنين ونفس المؤشّرات. <b>البقر ما يتسجّلش هنا</b> — حملو 283 يومًا واحتياجاتو مختلفة تمامًا، وأي حساب نعطيهولك يكون غالطًا. أمّا في السوق تنجّم تبيعو وتشريه عادي.</p>
+ <p class="note" style="margin-bottom:0" data-fr="Le registre, les vaccins et l'aliment couvrent les ovins et les caprins : gestation de 150 jours, mêmes repères. Les bovins ne sont pas gérés ici — leur gestation est de 283 jours et leurs besoins sont tout autres ; vous pouvez en revanche les acheter et les vendre au souk.">الدفتر والتلاقيح والعلف يخدموا على <b>الغنم والمعز</b>: الحمل 150 يومًا في الاثنين ونفس المؤشّرات. <b>البقر ما يتسجّلش هنا</b> — حملو 283 يومًا واحتياجاتو مختلفة تمامًا، وأي حساب نعطيهولك يكون غالطًا. أمّا في الرحبة تنجّم تبيعو وتشريه عادي.</p>
  <div class="sec-h"><h2 data-fr="Registre du troupeau">سجل القطيع</h2><span data-fr="Touchez une tête pour sa fiche">اضغط على أي رأس لفتح بطاقته</span></div>
  <form class="form" id="animalForm">
   <div class="f full"><label data-fr="N° de boucle">رقم الترقيم</label>
@@ -716,7 +716,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
 @media (prefers-color-scheme:dark){.gb .join button{background:var(--green2);color:#0d1f12}.paybar button{color:#2b2616}}
 </style>
 <section id="v-souk" role="tabpanel">
- <div class="sec-h"><h2 data-fr="Souk virtuel">السوق الافتراضي</h2><span data-fr="Vendeurs et acheteurs">بائعون ومشترون</span></div>
+ <div class="sec-h"><h2 data-fr="Souk virtuel">الرحبة</h2><span data-fr="Vendeurs et acheteurs">بائعون ومشترون</span></div>
  <div id="eidBanner"></div>
  <div class="seg" id="soukSeg">
   <button type="button" data-s="sheep" aria-pressed="true" data-fr="🐑 Bétail">🐑 الغنم</button>
@@ -880,7 +880,7 @@ html[dir=ltr] .top{background:linear-gradient(225deg,var(--grad1) 0%,var(--grad2
  <div class="plushero">
   <span class="badge2" data-fr="Abonnement">اشتراك</span>
   <h3>مزارع بلس</h3>
-  <p data-fr="Le registre, les vaccins, la santé et le souk restent gratuits pour toujours. Plus ajoute ce qui vous fait gagner de l'argent ou vous évite d'en perdre.">السجلّ والتلاقيح والصحة والسوق تبقى مجانية إلى الأبد. «بلس» يضيف ما يربّحك مالًا أو يمنعك من خسارته.</p>
+  <p data-fr="Le registre, les vaccins, la santé et le souk restent gratuits pour toujours. Plus ajoute ce qui vous fait gagner de l'argent ou vous évite d'en perdre.">السجلّ والتلاقيح والصحة والرحبة تبقى مجانية إلى الأبد. «بلس» يضيف ما يربّحك مالًا أو يمنعك من خسارته.</p>
  </div>
 
  <div class="sec-h"><h2 data-fr="Gratuit ou Plus ?">المجاني أم بلس؟</h2></div>
@@ -980,7 +980,7 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
   <input type="checkbox" id="swNotif"></label>
 
  <label class="sw"><div class="tx"><b data-fr="Mode simplifié">الوضع المبسّط</b>
-  <small data-fr="N'affiche que l'essentiel : le troupeau, ce qu'il faut faire aujourd'hui, le souk et l'argent. Le reste reste accessible depuis le menu.">ما يوريش كان المهمّ: القطيع، شنوّة لازم اليوم، السوق، والفلوس. الباقي يبقى في القائمة.</small></div>
+  <small data-fr="N'affiche que l'essentiel : le troupeau, ce qu'il faut faire aujourd'hui, le souk et l'argent. Le reste reste accessible depuis le menu.">ما يوريش كان المهمّ: القطيع، شنوّة لازم اليوم، الرحبة، والفلوس. الباقي يبقى في القائمة.</small></div>
   <input type="checkbox" id="swSimple"></label>
 
  <label class="sw"><div class="tx"><b data-fr="Grands caractères">خطّ كبير</b>
@@ -1000,7 +1000,7 @@ body.big .animals small,body.big .ad .meta,body.big .lot .meta{font-size:13.5px}
   <input type="checkbox" id="swEidPrev"></label>
 
  <div class="sec-h"><h2 data-fr="Serveur partagé">الخادم المشترك</h2></div>
- <p class="note" data-fr="Sans serveur, vos annonces et vos prix ne quittent pas ce téléphone : personne d'autre ne les voit. Avec un serveur, le souk, l'annuaire et l'indice des prix deviennent communs à toute la région. Le code du serveur est fourni avec le projet.">بلا خادم، إعلاناتك وأسعارك ما تخرجش من هذا الهاتف: حتّى حدّ ما يشوفها. بالخادم، السوق والدليل ومؤشّر الأسعار يولّيوا مشتركين بين الجهة كاملة. كود الخادم موجود مع المشروع.</p>
+ <p class="note" data-fr="Sans serveur, vos annonces et vos prix ne quittent pas ce téléphone : personne d'autre ne les voit. Avec un serveur, le souk, l'annuaire et l'indice des prix deviennent communs à toute la région. Le code du serveur est fourni avec le projet.">بلا خادم، إعلاناتك وأسعارك ما تخرجش من هذا الهاتف: حتّى حدّ ما يشوفها. بالخادم، الرحبة والدليل ومؤشّر الأسعار يولّيوا مشتركين بين الجهة كاملة. كود الخادم موجود مع المشروع.</p>
  <form class="form" id="srvForm">
   <div class="f full"><label data-fr="Adresse du serveur">عنوان الخادم</label><input id="srvUrl" placeholder="https://..." inputmode="url"></div>
   <div class="f full"><button class="btn" type="button" id="srvGo" data-fr="Connecter et synchroniser">اربط وزامن</button></div>
@@ -3078,7 +3078,7 @@ var HUB=[
   ["grow","chart","مسار التطوير","Parcours de progression","أربع مراحل من أول قطيع إلى الانتخاب","Quatre niveaux, du premier troupeau à la sélection"],
   ["train","cap","الدورات التكوينية","Formations","ستّة محاور بدروسها","Six modules et leurs leçons"]]},
  {g:["البيع والمال","Vente et argent"],items:[
-  ["souk","market","السوق الافتراضي","Souk virtuel","بِع واشترِ بالصور والأرقام","Vendez et achetez, photos et numéros"],
+  ["souk","market","الرحبة","Souk virtuel","بِع واشترِ بالصور والأرقام","Vendez et achetez, photos et numéros"],
   ["butch","knife","طلبات الجزّارين","Demandes des bouchers","من يطلب ماذا، وكم رأسًا عندك يطابقه","Qui cherche quoi, et combien de vos têtes correspondent"],
   ["fin","coins","المالية","Finances","المداخيل والمصاريف وأين تذهب الفلوس","Recettes, dépenses et où part l'argent"],
   ["serv","list","دليل الخدمات","Annuaire des services","بياطرة، علف، نقل، جزّارون","Vétérinaires, aliment, transport, bouchers"]]}
@@ -3108,10 +3108,10 @@ function renderHub(){
 /* ---------- bottom navigation ---------- */
 var BNAV={
  farmer:[["today","اليوم","Aujourd'hui","today"],["herd","غنمي","Troupeau","sheep"],
-         ["souk","السوق","Souk","market"],["book","الدفتر","Registre","book"]],
+         ["souk","الرحبة","Souk","market"],["book","الدفتر","Registre","book"]],
  butcher:[["today","اليوم","Aujourd'hui","today"],["bacct","حسابي","Mon espace","calc"],
-          ["souk","السوق","Souk","market"],["butch","طلباتي","Mes ordres","knife"]],
- buyer:[["today","اليوم","Aujourd'hui","today"],["souk","السوق","Souk","market"],
+          ["souk","الرحبة","Souk","market"],["butch","طلباتي","Mes ordres","knife"]],
+ buyer:[["today","اليوم","Aujourd'hui","today"],["souk","الرحبة","Souk","market"],
         ["vet","الاستشارة","Santé","stethoscope"],["breed","السلالات","Races","dna"]]
 };
 function navBadge(k){
@@ -3192,7 +3192,7 @@ function applyRole(){
     if(lang==="ar")bt.textContent=db.darja&&role()==="butcher"?"حسابي":bt.getAttribute("data-ar");
     else bt.textContent=bt.getAttribute("data-fr");
   }
-  /* نرتّب التبويبات حسب ترتيب الدور: اليوم ثم السوق ثم الباقي ثم الدورات */
+  /* نرتّب التبويبات حسب ترتيب الدور: اليوم ثم الرحبة ثم الباقي ثم الدورات */
   var tabsEl=document.getElementById("tabs");
   if(tabsEl){
     allow.forEach(function(v){
@@ -3683,7 +3683,7 @@ var CMP=[
  ["سجلّ القطيع والبطاقات","Registre et fiches",1,1],
  ["التلاقيح والتقويم","Vaccins et calendrier",1,1],
  ["استشارة الصحة والحاسبات","Santé et calculateurs",1,1],
- ["تصفّح السوق ودليل الخدمات","Souk et annuaire",1,1],
+ ["تصفّح الرحبة ودليل الخدمات","Souk et annuaire",1,1],
  ["نسخة احتياطية على الخادم","Sauvegarde sur serveur",0,1],
  ["مزامنة بين هاتفين","Synchro entre deux téléphones",0,1],
  ["تنبيهات SMS للتلقيح والولادة","Alertes SMS vaccins et agnelage",0,1],
@@ -3781,7 +3781,7 @@ document.getElementById("sRun").addEventListener("click",function(){
   document.getElementById("rMon").textContent=Math.round(mon).toLocaleString("fr-FR");
   document.getElementById("rYear").textContent=Math.round(mon*12).toLocaleString("fr-FR");
   document.getElementById("plusNote").textContent=t(
-    "العمولة وحدها "+Math.round(com)+" دينارًا في الشهر من "+sa+" بيعة، وهي أكبر من الاشتراكات: السوق هو مصدر دخلك الحقيقي، والاشتراك هو ما يُبقي الناس داخله.",
+    "العمولة وحدها "+Math.round(com)+" دينارًا في الشهر من "+sa+" بيعة، وهي أكبر من الاشتراكات: الرحبة هي مصدر دخلك الحقيقي، والاشتراك هو ما يُبقي الناس داخله.",
     "La commission seule fait "+Math.round(com)+" DT par mois sur "+sa+" ventes, plus que les abonnements. Le souk est votre vrai revenu ; l'abonnement retient les gens dedans.");
 });
 
@@ -3846,7 +3846,7 @@ function svgPh(c1,c2){
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s);
 }
 function seedSouk(){
-  /* ما عادش نزيدو إعلانات أمثلة — السوق فيه إعلانات حقيقية.
+  /* ما عادش نزيدو إعلانات أمثلة — الرحبة فيها إعلانات حقيقية.
      ونمسحو القديمة من الأجهزة اللي عندها. */
   var had=db.ads.length;
   db.ads=db.ads.filter(function(x){return !x.demo;});
@@ -4751,9 +4751,9 @@ function updateEidAccess(){
     var e=nextEid();
     c.querySelector(".dt2").textContent=e?t("أي يوم ","soit le ")+fmt(addD(e,-EID_WINDOW))+t(" · العيد يوم "," · Aïd le ")+fmt(e):"";
     c.querySelector("p").textContent=t(
-      "تُفتح الباقة 45 يومًا قبل العيد فقط، حتى لا تتداخل مع البيع العادي طوال السنة. خارج هذه المدّة، البيع والشراء يمرّان من السوق الافتراضي، والتسمين يُتابَع من تبويب السوق.",
+      "تُفتح الباقة 45 يومًا قبل العيد فقط، حتى لا تتداخل مع البيع العادي طوال السنة. خارج هذه المدّة، البيع والشراء يمرّان من الرحبة، والتسمين يُتابَع من تبويب الرحبة.",
       "Le pack n'ouvre que 45 jours avant l'Aïd, pour ne pas se mélanger à la vente ordinaire le reste de l'année. En dehors de cette période, tout achat et toute vente passent par le souk virtuel.");
-    c.querySelector(".btn").textContent=t("اذهب إلى السوق الافتراضي","Aller au souk virtuel");
+    c.querySelector(".btn").textContent=t("اذهب إلى الرحبة","Aller au souk virtuel");
     sec.appendChild(c);
   }
   var bn=document.getElementById("eidBanner");bn.innerHTML="";
@@ -5381,7 +5381,7 @@ document.getElementById("pxGo").addEventListener("click",function(){
     reg:+document.getElementById("pxReg").value||0,cat:document.getElementById("pxCat").value,p:p,src:"obs"});
   document.getElementById("pxP").value="";renderIndex();
 });
-/* أسعار مستخرجة من إعلانات السوق نفسها: الثمن ÷ الوزن = دينار/كغ حيّ.
+/* أسعار مستخرجة من إعلانات الرحبة نفسها: الثمن ÷ الوزن = دينار/كغ حيّ.
    ما تحتاج من الفلّاح حتّى إدخال — الإعلان فيه الوزن والثمن أصلًا. */
 var PX_MIN=5, PX_MAX=60;   /* حارس ضدّ الأخطاء المطبعية */
 function adPrices(){
@@ -5413,7 +5413,7 @@ function renderIndex(){
 
   if(!all.length){
     var e=document.createElement("div");e.className="empty";
-    e.textContent=t("ما زال ما فماش أسعار. كلّ إعلان في السوق فيه الوزن والثمن يزيد المؤشّر دقّة — أو سجّل سعرًا بيدك.",
+    e.textContent=t("ما زال ما فماش أسعار. كلّ إعلان في الرحبة فيه الوزن والثمن يزيد المؤشّر دقّة — أو سجّل سعرًا بيدك.",
       "Pas encore de prix. Chaque annonce du souk avec poids et prix nourrit l'indice — ou saisissez-en un.");
     box.appendChild(e);return;
   }
@@ -5450,7 +5450,7 @@ function renderIndex(){
     "Fourchette de la semaine : "+lo.toFixed(1)+" à "+hi.toFixed(1)+" DT — au-dessus de "+hi.toFixed(1)+", vous payez plus que le marché.");
   var nAd=all.filter(function(x){return x.fromAd;}).length, nMe=all.length-nAd;
   var parts=[];
-  if(nAd)parts.push(t(nAd+" من إعلانات السوق",nAd+" depuis les annonces"));
+  if(nAd)parts.push(t(nAd+" من إعلانات الرحبة",nAd+" depuis les annonces"));
   if(nMe)parts.push(t(nMe+" سجّلتها بيدك",nMe+" saisis à la main"));
   c.querySelector(".src2").textContent=
     t("محسوب من "+all.length+" سعرًا: "+parts.join(" و")+". "
@@ -7511,14 +7511,14 @@ function idxPrice(){
   }catch(e){return 0;}
 }
 function feedPriceHint(){
-  /* أرخص وأغلى علف معروض في السوق، بالدينار للكغ */
+  /* أرخص وأغلى علف معروض في الرحبة، بالدينار للكغ */
   var ps=[];
   (db.ads||[]).forEach(function(x){
     if(x.cat==="feed"&&x.kind!=="want"&&+x.price>0)ps.push(+x.price/1000);
   });
   if(!ps.length)return "";
   var lo=Math.min.apply(null,ps),hi=Math.max.apply(null,ps);
-  return t("العلف في السوق اليوم: من "+lo.toFixed(2)+" إلى "+hi.toFixed(2)+" د للكغ.",
+  return t("العلف في الرحبة اليوم: من "+lo.toFixed(2)+" إلى "+hi.toFixed(2)+" د للكغ.",
            "Aliment au souk : de "+lo.toFixed(2)+" à "+hi.toFixed(2)+" DT/kg.");
 }
 function epNum(id,dflt){var v=parseFloat((document.getElementById(id)||{}).value);return isFinite(v)&&v>0?v:dflt;}
